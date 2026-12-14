@@ -177,7 +177,7 @@
       gap: 9px;
       margin-bottom: 12px;
     }
-    @media (min-width: 580px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 580px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -921,6 +921,7 @@
       <div class="seg-tabs">
         <button class="seg-btn active" id="seg-stockin" onclick="switchManageSub('stockin')">➕ Stock In</button>
         <button class="seg-btn" id="seg-records" onclick="switchManageSub('records')">📋 Records</button>
+        <button class="seg-btn" id="seg-obsolete" onclick="switchManageSub('obsolete')">🚫 Obs (<span id="segObsNum">0</span>)</button>
         <button class="seg-btn" id="seg-analytics" onclick="switchManageSub('analytics')">📈 Stats</button>
         <button class="seg-btn" id="seg-queue" onclick="switchManageSub('queue')">⏳ (<span id="segQueueNum">0</span>)</button>
       </div>
@@ -982,6 +983,28 @@
           </div>
           <div id="recordsContainer">
             <div class="empty-state">Sync to load records.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 2.5: Obsolete Stocks -->
+      <div id="sub-obsolete" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚫 Obsolete Raw Lots</h2>
+            <span class="badge red" id="obsRawBadge">0</span>
+          </div>
+          <div class="stock-list" id="obsRawList">
+            <div class="empty-state">No obsolete raw lots.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚫 Obsolete PCO Lots</h2>
+            <span class="badge red" id="obsPcoBadge">0</span>
+          </div>
+          <div class="stock-list" id="obsPcoList">
+            <div class="empty-state">No obsolete PCO lots.</div>
           </div>
         </div>
       </div>
@@ -1244,8 +1267,10 @@
 
     let appState = {
       activeRawLots: [],
+      obsoleteRawLots: [],
       allRawLots: [],
       availablePcoLots: [],
+      obsoletePcoLots: [],
       foRecords: [],
       coRecords: [],
       nextPfo: 'PFO-2834',
@@ -1289,6 +1314,7 @@
       renderDashboard();
       populateLotDropdowns();
       renderRecords();
+      renderObsolete();
       renderAnalytics();
       renderTraceQuickChips();
       renderQueueUI();
@@ -1379,8 +1405,10 @@
 
     function applyServerState(data) {
       appState.activeRawLots = data.activeRawLots || [];
+      appState.obsoleteRawLots = data.obsoleteRawLots || [];
       appState.allRawLots = data.allRawLots || [];
       appState.availablePcoLots = data.availablePcoLots || [];
+      appState.obsoletePcoLots = data.obsoletePcoLots || [];
       appState.foRecords = data.foRecords || [];
       appState.coRecords = data.coRecords || [];
       if (data.nextPfo) appState.nextPfo = data.nextPfo;
@@ -1407,6 +1435,7 @@
       renderDashboard();
       populateLotDropdowns();
       renderRecords();
+      renderObsolete();
       renderAnalytics();
       renderTraceQuickChips();
     }
@@ -1421,7 +1450,7 @@
     }
 
     function switchManageSub(sub) {
-      ['stockin', 'records', 'analytics', 'queue'].forEach(k => {
+      ['stockin', 'records', 'obsolete', 'analytics', 'queue'].forEach(k => {
         document.getElementById('sub-' + k).style.display = (k === sub) ? 'block' : 'none';
         document.getElementById('seg-' + k).classList.toggle('active', k === sub);
       });
@@ -1504,6 +1533,7 @@
               <div class="stock-actions">
                 <button class="mini-btn ghost" onclick="toggleLedger('led-${idx}')">📜 Ledger (${ledgerRows.length})</button>
                 <div style="display:flex; gap:6px;">
+                  <button class="mini-btn ghost" onclick="setLotObsolete('RAW', '${escAttr(r.lotNo)}', '${escAttr(r.dateArrived)}', null, true)">🚫 Obsolete</button>
                   <button class="mini-btn ghost" onclick="openEditRawModal(${r.headerRow})">✏️ Edit</button>
                   <button class="mini-btn danger" onclick="deleteRawLot(${r.headerRow}, '${escAttr(r.lotNo)}')">🗑️</button>
                 </div>
@@ -1531,7 +1561,10 @@
                 </div>
                 <div class="stock-right">
                   <div class="stock-bags">${p.qtyLeft} <span>bags left</span></div>
-                  <button class="mini-btn" style="margin-top:4px;" onclick="quickUsePco('${escAttr(p.pcoLot)}')">Use in PFO →</button>
+                  <div style="display:flex; gap:5px; justify-content:flex-end; margin-top:4px;">
+                    <button class="mini-btn ghost" onclick="setLotObsolete('PCO', '${escAttr(p.pcoLot)}', '', ${p.row}, true)">🚫 Obs</button>
+                    <button class="mini-btn" onclick="quickUsePco('${escAttr(p.pcoLot)}')">Use →</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2183,6 +2216,71 @@
       }
     }
 
+    /* ==================== OBSOLETE LOTS MANAGEMENT ==================== */
+    async function setLotObsolete(type, lotNo, dateArrived, row, makeObsolete) {
+      let reason = '';
+      if (makeObsolete) {
+        const input = prompt(`Mark ${lotNo} as OBSOLETE?\nIt will be hidden from active stock & dropdowns, but stays visible in Trace and Manage → Obsolete.\n\nOptional reason:`, 'Not using / Obsolete');
+        if (input === null) return;
+        reason = input.trim() || 'Marked Obsolete';
+      } else {
+        if (!confirm(`Restore ${lotNo} back to Active Stock?`)) return;
+      }
+
+      const payload = type === 'RAW'
+        ? { action: 'setObsolete', type: 'RAW', lotNo, dateArrived, obsolete: makeObsolete, reason }
+        : { action: 'setObsolete', type: 'PCO', pcoLot: lotNo, row, obsolete: makeObsolete, reason };
+
+      try {
+        await postToSheet(payload);
+        showToast(makeObsolete ? `${lotNo} moved to Obsolete.` : `${lotNo} restored to Active Stock!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    function renderObsolete() {
+      const obsRaw = appState.obsoleteRawLots || [];
+      const obsPco = appState.obsoletePcoLots || [];
+      const total = obsRaw.length + obsPco.length;
+
+      document.getElementById('segObsNum').textContent = total;
+      document.getElementById('obsRawBadge').textContent = obsRaw.length;
+      document.getElementById('obsPcoBadge').textContent = obsPco.length;
+
+      const rawEl = document.getElementById('obsRawList');
+      rawEl.innerHTML = obsRaw.length ? obsRaw.map(r => `
+        <div class="stock-item" style="border-left:5px solid var(--red); background:#fff5f5;">
+          <div class="stock-row">
+            <div class="stock-main">
+              <div class="stock-lot">${esc(r.lotNo)} <span class="badge red">OBSOLETE</span> <span class="badge">Arr: ${esc(r.dateArrived)}</span></div>
+              <div class="stock-meta">${esc(r.description)} · Bal: <b>${r.balance}</b> bags · ${esc(r.obsoleteReason || 'Obsolete')} ${r.obsoleteDate ? '(' + esc(r.obsoleteDate) + ')' : ''}</div>
+            </div>
+          </div>
+          <div class="stock-actions">
+            <button class="mini-btn ghost" onclick="jumpToTrace('${escAttr(r.lotNo)}')">🔍 Trace</button>
+            <button class="mini-btn teal" onclick="setLotObsolete('RAW', '${escAttr(r.lotNo)}', '${escAttr(r.dateArrived)}', null, false)">♻️ Restore to Stock</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state">No obsolete raw lots.</div>';
+
+      const pcoEl = document.getElementById('obsPcoList');
+      pcoEl.innerHTML = obsPco.length ? obsPco.map(p => `
+        <div class="stock-item" style="border-left:5px solid var(--red); background:#fff5f5;">
+          <div class="stock-row">
+            <div class="stock-main">
+              <div class="stock-lot">${esc(p.pcoLot)} · ${esc(p.powderName)} <span class="badge red">OBSOLETE</span></div>
+              <div class="stock-meta">${esc(p.date)} · ${esc(p.line)} · Left: <b>${p.qtyLeft}</b> bags · ${esc(p.obsoleteReason || 'Obsolete')} ${p.obsoleteDate ? '(' + esc(p.obsoleteDate) + ')' : ''}</div>
+            </div>
+          </div>
+          <div class="stock-actions">
+            <button class="mini-btn ghost" onclick="jumpToTrace('${escAttr(p.pcoLot)}')">🔍 Trace</button>
+            <button class="mini-btn teal" onclick="setLotObsolete('PCO', '${escAttr(p.pcoLot)}', '', ${p.row}, false)">♻️ Restore to Stock</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state">No obsolete PCO lots.</div>';
+    }
+
     /* ==================== TRACEABILITY EXPLORER ==================== */
     function renderTraceQuickChips() {
       const chips = [
@@ -2246,7 +2344,7 @@
         html += `<div class="trace-stage"><div class="trace-stage-title">1. Raw Powder Lot(s)</div>` +
           rawMatches.slice(0, 6).map(r => `
             <div class="trace-node" onclick="jumpToTrace('${escAttr(r.lotNo)}')">
-              <b>${esc(r.lotNo)}</b> (${esc(r.shortcut || 'SWP')}) · Arr: ${esc(r.dateArrived)} · Bal: <b>${r.balance}</b>/${r.initialStock} bags
+              <b>${esc(r.lotNo)}</b> (${esc(r.shortcut || 'SWP')}) ${r.isObsolete ? '<span class="badge red">OBSOLETE</span>' : ''} · Arr: ${esc(r.dateArrived)} · Bal: <b>${r.balance}</b>/${r.initialStock} bags
             </div>
           `).join('') + `</div>`;
       }
@@ -2254,7 +2352,7 @@
         html += `<div class="trace-stage pco"><div class="trace-stage-title">2. Change Over (PCO)</div>` +
           allCos.slice(0, 10).map(c => `
             <div class="trace-node ${c.qtyLeft > 0 ? 'yellow' : ''}" onclick="jumpToTrace('${escAttr(c.pcoLot)}')">
-              <b>${esc(c.pcoLot)}</b> · ${esc(c.powderName)} (${c.qtyProd} bags, Left: <b>${c.qtyLeft}</b>)<br/>
+              <b>${esc(c.pcoLot)}</b> · ${esc(c.powderName)} (${c.qtyProd} bags, Left: <b>${c.qtyLeft}</b>) ${c.isObsolete ? '<span class="badge red">OBSOLETE</span>' : ''}<br/>
               <span style="color:var(--muted); font-size:11.5px;">${esc(c.date)} · ${esc(c.line)} · Raw: ${esc(c.lotUsed)} · WO: ${esc(c.fromWo)} → ${esc(c.toWo)}</span>
             </div>
           `).join('') + `</div>`;
