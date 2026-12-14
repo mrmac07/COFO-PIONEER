@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <rect x="26" y="26" width="460" height="460" rx="90" fill="none" stroke="#1e40af" stroke-width="8" opacity="0.7"/>
+  <rect x="112" y="82" width="288" height="48" rx="24" fill="#14b8a6"/>
+  <rect x="112" y="152" width="210" height="48" rx="24" fill="#facc15"/>
+  <text x="256" y="340" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="112" fill="#ffffff">CO·FO</text>
+  <text x="256" y="424" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="48" letter-spacing="6" fill="#94a3b8">PIONEER</text>
+</svg>
