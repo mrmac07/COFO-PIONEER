@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pioneer CO/FO Log 2026</title>
+  <title>Pioneer CO/FO Operations 2026</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,6 +25,8 @@
       --red-bg: #fee2e2;
       --green: #16a34a;
       --green-bg: #dcfce7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -48,54 +50,22 @@
       z-index: 50;
       background: var(--navy);
       color: #fff;
-      padding: 12px 16px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       box-shadow: 0 2px 12px rgba(0,0,0,0.18);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 15px;
-      line-height: 1.15;
-      letter-spacing: 0.2px;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      background: #22c55e;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #22c55e; }
     .dot.offline { background: #f59e0b; }
     .dot.error { background: #ef4444; }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .icon-btn {
       background: rgba(255,255,255,0.12);
       border: none;
@@ -107,12 +77,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 17px;
-      position: relative;
-      transition: background 0.15s;
+      font-size: 16px;
     }
     .icon-btn:active { transform: scale(0.95); }
-    .icon-btn:hover { background: rgba(255,255,255,0.2); }
     .queue-pill {
       background: #f59e0b;
       color: #0f172a;
@@ -128,21 +95,16 @@
     }
     .queue-pill.show { display: inline-flex; }
 
-    /* Container */
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .container { max-width: 820px; margin: 0 auto; padding: 13px; }
 
-    /* Setup Banner */
+    /* Banners & Alerts */
     .banner {
       background: #fff7ed;
       border: 1px solid #fdba74;
       color: #9a3412;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: var(--radius);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 13px;
       display: none;
       align-items: center;
@@ -161,17 +123,29 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .alert-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .alert-box.red { background: var(--red-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-box.amber { background: var(--amber-bg); color: #854d0e; border: 1px solid var(--amber-border); }
 
-    /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Cards & Grids */
+    /* Cards & KPIs */
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 15px;
+      margin-bottom: 13px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
@@ -179,15 +153,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       gap: 8px;
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--navy);
-      margin: 0;
-    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0; }
     .badge {
       font-size: 11px;
       font-weight: 700;
@@ -195,42 +164,40 @@
       border-radius: 999px;
       background: #e2e8f0;
       color: #334155;
+      white-space: nowrap;
     }
     .badge.teal { background: var(--teal-light); color: #0f766e; }
     .badge.yellow { background: var(--amber-bg); color: #854d0e; border: 1px solid var(--amber-border); }
-    .badge.green { background: var(--green-bg); color: #166534; }
+    .badge.red { background: var(--red-bg); color: #991b1b; }
+    .badge.blue { background: var(--blue-bg); color: #1d4ed8; }
 
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 9px;
+      margin-bottom: 12px;
     }
-    @media (min-width: 560px) {
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-    }
+    @media (min-width: 580px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 11px 13px;
       box-shadow: var(--shadow);
     }
-    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--navy); }
-    .kpi.yellow-accent { border-left: 4px solid var(--amber); background: #fefce8; }
+    .kpi-label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 3px; color: var(--navy); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
     .kpi.teal-accent { border-left: 4px solid var(--teal); }
+    .kpi.yellow-accent { border-left: 4px solid var(--amber); background: #fefce8; }
+    .kpi.blue-accent { border-left: 4px solid var(--blue); }
 
-    /* Stock items */
+    /* Stock Items & Progress Bars */
     .stock-list { display: flex; flex-direction: column; gap: 10px; }
     .stock-item {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       background: #f8fafc;
     }
     .stock-item.pco-yellow {
@@ -238,46 +205,76 @@
       border-color: var(--amber-border);
       border-left: 5px solid var(--amber);
     }
-    .stock-main { min-width: 0; }
-    .stock-lot { font-weight: 800; font-size: 14px; color: var(--navy); }
-    .stock-meta { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .stock-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stock-main { min-width: 0; flex: 1; }
+    .stock-lot { font-weight: 800; font-size: 14px; color: var(--navy); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .stock-meta { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
     .stock-right { text-align: right; flex-shrink: 0; }
     .stock-bags { font-size: 18px; font-weight: 800; color: var(--navy); }
     .stock-bags span { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .prog-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .prog-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width 0.3s; }
+    .prog-fill.low { background: var(--red); }
+    .prog-fill.mid { background: #f59e0b; }
+
+    .stock-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+      flex-wrap: wrap;
+    }
     .mini-btn {
-      margin-top: 5px;
       background: var(--navy);
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 11px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
+    .mini-btn.ghost { background: #e2e8f0; color: #1e293b; }
+    .mini-btn.danger { background: var(--red-bg); color: var(--red); }
+    .mini-btn.teal { background: var(--teal); color: #fff; }
 
-    /* Form Controls */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    /* Expandable Raw Ledger */
+    .ledger-panel {
+      display: none;
+      margin-top: 9px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11.5px;
     }
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
+    .ledger-panel.open { display: block; }
+    .ledger-table { width: 100%; border-collapse: collapse; }
+    .ledger-table th, .ledger-table td { padding: 5px 6px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+    .ledger-table th { color: var(--muted); font-weight: 700; font-size: 10.5px; text-transform: uppercase; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="number"], input[type="date"], select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 10px 11px;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       font-size: 14px;
@@ -285,22 +282,13 @@
       background: #fff;
       color: var(--text);
       outline: none;
-      transition: border-color 0.15s;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
-    }
+    input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
 
     /* Bubbles */
-    .bubble-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 7px;
-    }
+    .bubble-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
     .bubble {
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
@@ -309,25 +297,34 @@
       font-weight: 700;
       cursor: pointer;
       user-select: none;
-      transition: all 0.12s;
     }
     .bubble:active { transform: scale(0.95); }
-    .bubble.selected {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
-    .bubble.teal-sel.selected {
-      background: var(--teal);
-      border-color: var(--teal);
-    }
+    .bubble.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .bubble.teal-sel.selected { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .bubble.line-big { flex: 1; text-align: center; padding: 10px; font-size: 14px; }
+    .bubble.suffix-chip { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .bubble.suffix-chip:active { background: #2563eb; color: #fff; }
 
-    /* Lot Selector Box */
+    /* Highlighted Calc Box */
+    .calc-strip {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 11px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .calc-strip.mismatch { background: #b91c1c; }
+
     .lot-box {
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       margin-bottom: 10px;
     }
     .lot-box-head {
@@ -346,21 +343,10 @@
       font-weight: 700;
       font-size: 12.5px;
       cursor: pointer;
-      padding: 4px 0;
+      padding: 2px 0;
     }
     .link-btn.danger { color: var(--red); }
 
-    .helper-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    /* Primary Buttons */
     .btn-primary {
       width: 100%;
       padding: 13px;
@@ -371,37 +357,27 @@
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
-      transition: opacity 0.15s, transform 0.1s;
     }
-    .btn-primary.amber {
-      background: #ca8a04;
-      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.25);
-    }
-    .btn-primary.navy {
-      background: var(--navy);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
-    }
+    .btn-primary.amber { background: #ca8a04; }
+    .btn-primary.navy { background: var(--navy); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary:active { transform: scale(0.99); }
 
-    /* Yellow Rule Notice */
     .yellow-note {
       background: var(--amber-bg);
       border: 1px solid var(--amber-border);
       color: #854d0e;
       font-size: 12px;
       font-weight: 600;
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       margin-bottom: 12px;
     }
 
-    /* Logs */
+    /* Segmented Tabs */
     .seg-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: #e2e8f0;
       padding: 4px;
       border-radius: 12px;
@@ -410,19 +386,16 @@
     .seg-btn {
       border: none;
       background: transparent;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #475569;
       cursor: pointer;
     }
-    .seg-btn.active {
-      background: #fff;
-      color: var(--navy);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
+    .seg-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
+    /* Log Cards */
     .log-card {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -436,16 +409,37 @@
       border-color: var(--amber-border);
       border-left: 5px solid var(--amber);
     }
-    .log-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      color: var(--navy);
-      margin-bottom: 4px;
-    }
+    .log-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--navy); margin-bottom: 4px; gap: 8px; }
     .log-line { color: #334155; margin-top: 2px; line-height: 1.4; }
     .log-muted { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .log-actions { display: flex; gap: 7px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #cbd5e1; }
+
+    /* Traceability Flow */
+    .trace-stage {
+      border-left: 3px solid var(--teal);
+      padding-left: 12px;
+      margin: 10px 0 14px 6px;
+    }
+    .trace-stage.pco { border-left-color: var(--amber); }
+    .trace-stage.pfo { border-left-color: var(--blue); }
+    .trace-stage-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.5px; }
+    .trace-node {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .trace-node:hover { border-color: var(--teal); }
+    .trace-node.yellow { background: var(--amber-bg); border-color: var(--amber-border); }
+
+    /* Analytics Bars */
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fg { height: 100%; border-radius: 999px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -457,8 +451,8 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
       box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
     }
     .nav-btn {
@@ -467,106 +461,57 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
+      gap: 2px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       padding: 5px 2px;
-      border-radius: 10px;
     }
-    .nav-btn .nav-ico { font-size: 19px; line-height: 1; }
+    .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
     .nav-btn.active { color: var(--teal); }
 
-    /* Modal (Settings) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       z-index: 100;
       display: none;
       align-items: flex-end;
       justify-content: center;
     }
-    @media (min-width: 600px) {
-      .modal-backdrop { align-items: center; padding: 20px; }
-    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 18px; } }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
+      max-width: 580px;
+      max-height: 92vh;
       overflow-y: auto;
       border-radius: 18px 18px 0 0;
       padding: 18px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
-    @media (min-width: 600px) {
-      .modal { border-radius: 18px; }
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .modal-head h3 { margin: 0; font-size: 17px; color: var(--navy); }
-    .close-btn {
-      border: none;
-      background: #f1f5f9;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .chip-editor {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    @media (min-width: 600px) { .modal { border-radius: 18px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; }
+    .modal-head h3 { margin: 0; font-size: 16.5px; color: var(--navy); }
+    .close-btn { border: none; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 17px; cursor: pointer; }
+
+    .chip-editor { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .edit-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #f1f5f9; border: 1px solid #cbd5e1;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
     }
-    .edit-chip button {
-      border: none;
-      background: none;
-      color: var(--red);
-      font-weight: 900;
-      cursor: pointer;
-      padding: 0 2px;
-      font-size: 14px;
-      line-height: 1;
-    }
-    .add-row {
-      display: flex;
-      gap: 6px;
-    }
-    .add-row button {
-      background: var(--navy);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .edit-chip button { border: none; background: none; color: var(--red); font-weight: 900; cursor: pointer; font-size: 14px; line-height: 1; }
+    .add-row { display: flex; gap: 6px; }
+    .add-row button { background: var(--navy); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 80px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--navy);
@@ -581,18 +526,18 @@
       z-index: 200;
       max-width: 92vw;
       text-align: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.success { background: #15803d; }
     .toast.warn { background: #b45309; }
     .toast.err { background: #b91c1c; }
 
-    .empty-state {
-      text-align: center;
-      padding: 20px 10px;
-      color: var(--muted);
-      font-size: 13px;
+    .empty-state { text-align: center; padding: 18px 10px; color: var(--muted); font-size: 13px; }
+
+    @media print {
+      .topbar, .bottom-nav, .banner, .mini-btn, .log-actions, .seg-tabs { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
     }
   </style>
 </head>
@@ -611,16 +556,13 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="queue-pill" id="queuePill" onclick="syncQueue()" title="Tap to sync queued offline entries">
-        ⏳ <span id="queueCount">0</span>
-      </button>
-      <button class="icon-btn" id="refreshBtn" onclick="fetchLiveState(true)" title="Sync with Google Sheet">🔄</button>
-      <button class="icon-btn" onclick="openSettings()" title="Settings & Edit Bubbles">⚙️</button>
+      <button class="queue-pill" id="queuePill" onclick="syncQueue()" title="Sync offline entries">⏳ <span id="queueCount">0</span></button>
+      <button class="icon-btn" id="refreshBtn" onclick="fetchLiveState(true)" title="Sync Sheet">🔄</button>
+      <button class="icon-btn" onclick="openSettings()" title="Settings & Bubbles">⚙️</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Setup Warning Banner -->
     <div class="banner" id="setupBanner">
       <span>Connect your Google Apps Script Web App URL to sync live with your 2026 Sheet.</span>
       <button onclick="openSettings()">Connect Now</button>
@@ -628,42 +570,61 @@
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section class="view active" id="view-dashboard">
+      <div id="alertsContainer"></div>
+
       <div class="kpi-grid">
         <div class="kpi teal-accent">
-          <div class="kpi-label">Active Raw Lots</div>
-          <div class="kpi-val" id="kpiRawLots">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Raw Bags Bal</div>
+          <div class="kpi-label">Raw Stock Bal</div>
           <div class="kpi-val" id="kpiRawBags">0</div>
+          <div class="kpi-sub" id="kpiRawWeight">0 kg · 0 lots</div>
         </div>
         <div class="kpi yellow-accent">
           <div class="kpi-label">Available PCO</div>
           <div class="kpi-val" id="kpiPcoLots">0</div>
+          <div class="kpi-sub" id="kpiPcoBags">0 bags usable</div>
+        </div>
+        <div class="kpi blue-accent">
+          <div class="kpi-label">Today's Ops</div>
+          <div class="kpi-val" id="kpiTodayOps">0</div>
+          <div class="kpi-sub" id="kpiTodaySplit">0 PCO · 0 PFO</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Offline Queue</div>
           <div class="kpi-val" id="kpiQueue">0</div>
+          <div class="kpi-sub">Pending sync</div>
         </div>
       </div>
 
+      <!-- ACTIVE RAW POWDER STOCK AT TOP (LATEST FIRST) -->
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">🟡 Available PCO Stock (For Next Flush Out)</h2>
-          <span class="badge yellow" id="pcoBadgeCount">0 lots</span>
-        </div>
-        <div class="stock-list" id="dashPcoList">
-          <div class="empty-state">No available PCO stock loaded yet. Tap 🔄 to sync.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">📦 Active Raw Powder Stock</h2>
-          <span class="badge teal" id="rawBadgeCount">0 lots</span>
+          <h2 class="card-title">📦 Active Raw Powder Stock (Latest First)</h2>
+          <span class="badge teal" id="rawBadgeCount">0 active</span>
         </div>
         <div class="stock-list" id="dashRawList">
           <div class="empty-state">No active raw lots loaded yet. Tap 🔄 to sync.</div>
+        </div>
+      </div>
+
+      <!-- AVAILABLE PCO STOCK BELOW (LATEST FIRST) -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🟡 Available PCO Stock (Latest First)</h2>
+          <span class="badge yellow" id="pcoBadgeCount">0 active</span>
+        </div>
+        <div class="stock-list" id="dashPcoList">
+          <div class="empty-state">No leftover PCO stock available.</div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY STREAM -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚡ Recent Activity</h2>
+          <button class="link-btn" onclick="switchView('manage'); switchManageSub('records');">View All →</button>
+        </div>
+        <div id="recentActivityList">
+          <div class="empty-state">Sync to view recent plant activity.</div>
         </div>
       </div>
     </section>
@@ -684,28 +645,44 @@
             </div>
             <div class="field">
               <label>Generated Lot No.</label>
-              <input type="text" id="foLotNo" placeholder="PFO-2834" required />
+              <input type="text" id="foLotNo" required />
             </div>
           </div>
 
+          <!-- LINE BUBBLES ONLY -->
           <div class="field">
             <label>Line</label>
             <div class="bubble-wrap" id="foLineBubbles"></div>
-            <input type="text" id="foLine" placeholder="Line 1 / Line 2" required />
+            <input type="hidden" id="foLine" value="Line 1" />
           </div>
 
           <div class="form-grid">
             <div class="field">
               <label>Previous WO</label>
-              <input type="text" id="foPrevWo" placeholder="PRD26-0758" required />
+              <input type="text" id="foPrevWo" required />
             </div>
             <div class="field">
               <label>Next WO</label>
-              <input type="text" id="foNextWo" placeholder="PRD26-0641" required />
+              <input type="text" id="foNextWo" required />
             </div>
           </div>
 
-          <!-- Powder Source Lot 1 -->
+          <!-- 1. LOCATION BREAKDOWN FIRST -->
+          <div class="field">
+            <label>Qty (Bags) Used at Each Location (Blank = 0)</label>
+            <div class="form-grid-3">
+              <div><input type="number" step="0.5" min="0" id="foDump25" placeholder="25kg Dump" oninput="onLocationChange('fo')" /></div>
+              <div><input type="number" step="0.5" min="0" id="foBulkBag" placeholder="Bulk Bag" oninput="onLocationChange('fo')" /></div>
+              <div><input type="number" step="0.5" min="0" id="foBulkBin" placeholder="Bulk Bin" oninput="onLocationChange('fo')" /></div>
+            </div>
+          </div>
+
+          <div class="calc-strip" id="foCalcStrip">
+            <span id="foCalcBags">Total Bags: 0</span>
+            <span id="foCalcWeight">Total Wt: 0 kg</span>
+          </div>
+
+          <!-- 2. LOT SELECTION + AUTO-CALCULATED BAGS & UNIT WT BELOW -->
           <div class="lot-box">
             <div class="lot-box-head">
               <span>Powder Used — Lot 1 (Raw or PCO)</span>
@@ -719,19 +696,18 @@
             <div class="form-grid">
               <div class="field" style="margin-bottom:0;">
                 <label>Bags Used (Lot 1)</label>
-                <input type="number" step="0.5" min="0.5" id="foLot1Qty" placeholder="e.g. 4" oninput="syncLocationHint('fo')" required />
+                <input type="number" step="0.5" min="0.5" id="foLot1Qty" placeholder="Auto from locations" oninput="onManualLotQtyChange('fo')" required />
               </div>
               <div class="field" style="margin-bottom:0;">
                 <label>Unit Wt (kg)</label>
-                <input type="number" step="0.5" id="foUnitWtUsed" value="25" required />
+                <input type="number" step="0.5" id="foUnitWtUsed" value="25" oninput="updateCalcStrip('fo')" required />
               </div>
             </div>
           </div>
 
-          <!-- Powder Source Lot 2 (Optional) -->
           <div class="lot-box" id="foLot2Box" style="display:none;">
             <div class="lot-box-head">
-              <span>Powder Used — Lot 2 (Split Lot)</span>
+              <span>Powder Used — Lot 2 (Auto-FIFO / Editable)</span>
               <button type="button" class="link-btn danger" onclick="toggleSecondLot('fo', false)">✕ Remove</button>
             </div>
             <div class="field" style="margin-bottom:8px;">
@@ -741,43 +717,19 @@
             </div>
             <div class="field" style="margin-bottom:0;">
               <label>Bags Used (Lot 2)</label>
-              <input type="number" step="0.5" min="0.5" id="foLot2Qty" placeholder="e.g. 1" oninput="syncLocationHint('fo')" />
+              <input type="number" step="0.5" min="0.5" id="foLot2Qty" placeholder="Auto overflow" oninput="onManualLotQtyChange('fo')" />
             </div>
           </div>
 
           <div class="field">
-            <label>Powder Used Name (Editable)</label>
-            <div class="bubble-wrap" id="foPowderUsedBubbles"></div>
-            <input type="text" id="foPowderUsed" placeholder="e.g. SWP or SWP+SMP" required />
+            <label>Powder Used Name (Auto from Lot Shortcut · Editable)</label>
+            <input type="text" id="foPowderUsed" placeholder="e.g. SWP or SWP+SMP" oninput="syncOutputPrefill('fo')" required />
           </div>
 
-          <!-- Location Breakdown -->
+          <!-- OUTPUT POWDER PREFILLED WITH POWDER USED + SHORTCUT BUBBLES -->
           <div class="field">
-            <div class="helper-row" style="margin-bottom:5px;">
-              <label style="margin:0;">Qty (Bag) Used at Each Location</label>
-              <button type="button" class="link-btn" onclick="fillAllToDumping('fo')">Put all in 25kg Dumping</button>
-            </div>
-            <div class="form-grid-3">
-              <div>
-                <input type="number" step="0.5" min="0" id="foDump25" placeholder="25kg Dump" />
-              </div>
-              <div>
-                <input type="number" step="0.5" min="0" id="foBulkBag" placeholder="Bulk Bag" />
-              </div>
-              <div>
-                <input type="number" step="0.5" min="0" id="foBulkBin" placeholder="Bulk Bin" />
-              </div>
-            </div>
-            <div class="helper-row">
-              <span id="foLocSummary">Total lot bags: 0</span>
-              <span>Leave blank for "-"</span>
-            </div>
-          </div>
-
-          <!-- Flush Out Output -->
-          <div class="field">
-            <label>Flush-Out Powder Name (Output)</label>
-            <div class="bubble-wrap" id="foOutPowderBubbles"></div>
+            <label>Flush-Out Output Powder Name (Tap suffix shortcut to append)</label>
+            <div class="bubble-wrap" id="foSuffixBubbles"></div>
             <input type="text" id="foOutPowder" placeholder="e.g. SWP+SMP" required />
           </div>
 
@@ -792,7 +744,6 @@
             </div>
           </div>
 
-          <!-- Sign-off Bubbles -->
           <div class="field">
             <label>Handed by Supervisor (Tap bubble or edit)</label>
             <div class="bubble-wrap" id="foSupBubbles"></div>
@@ -824,7 +775,7 @@
         </div>
 
         <div class="yellow-note">
-          🟡 New PCO rows are automatically highlighted <b>Yellow</b> in Google Sheets and stay yellow until <b>Qty Left</b> reaches <b>0</b>.
+          🟡 New PCO rows are highlighted <b>Yellow</b> in Google Sheets and remain yellow until <b>Qty Left</b> reaches <b>0</b>.
         </div>
 
         <form id="coForm" onsubmit="submitChangeOver(event)">
@@ -835,28 +786,44 @@
             </div>
             <div class="field">
               <label>Generated Lot No.</label>
-              <input type="text" id="coLotNo" placeholder="PCO-1531" required />
+              <input type="text" id="coLotNo" required />
             </div>
           </div>
 
+          <!-- LINE BUBBLES ONLY -->
           <div class="field">
             <label>Line</label>
             <div class="bubble-wrap" id="coLineBubbles"></div>
-            <input type="text" id="coLine" placeholder="Line 1 / Line 2" required />
+            <input type="hidden" id="coLine" value="Line 1" />
           </div>
 
           <div class="form-grid">
             <div class="field">
               <label>From WO No.</label>
-              <input type="text" id="coFromWo" placeholder="PRD26-0640" required />
+              <input type="text" id="coFromWo" required />
             </div>
             <div class="field">
               <label>To WO No.</label>
-              <input type="text" id="coToWo" placeholder="PRD26-0641" required />
+              <input type="text" id="coToWo" required />
             </div>
           </div>
 
-          <!-- Raw Lot 1 -->
+          <!-- 1. LOCATION BREAKDOWN FIRST -->
+          <div class="field">
+            <label>Qty (Bags) Used at Each Location (Blank = 0)</label>
+            <div class="form-grid-3">
+              <div><input type="number" step="0.5" min="0" id="coDump25" placeholder="25kg Dump" oninput="onLocationChange('co')" /></div>
+              <div><input type="number" step="0.5" min="0" id="coBulkBag" placeholder="Bulk Bag" oninput="onLocationChange('co')" /></div>
+              <div><input type="number" step="0.5" min="0" id="coBulkBin" placeholder="Bulk Bin" oninput="onLocationChange('co')" /></div>
+            </div>
+          </div>
+
+          <div class="calc-strip" id="coCalcStrip">
+            <span id="coCalcBags">Total Bags: 0</span>
+            <span id="coCalcWeight">Total Wt: 0 kg</span>
+          </div>
+
+          <!-- 2. RAW LOT SELECTION BELOW -->
           <div class="lot-box">
             <div class="lot-box-head">
               <span>Raw Powder Used — Lot 1</span>
@@ -870,19 +837,18 @@
             <div class="form-grid">
               <div class="field" style="margin-bottom:0;">
                 <label>Bags Used (Lot 1)</label>
-                <input type="number" step="0.5" min="0.5" id="coLot1Qty" placeholder="e.g. 4" oninput="syncLocationHint('co')" required />
+                <input type="number" step="0.5" min="0.5" id="coLot1Qty" placeholder="Auto from locations" oninput="onManualLotQtyChange('co')" required />
               </div>
               <div class="field" style="margin-bottom:0;">
                 <label>Unit Wt (kg)</label>
-                <input type="number" step="0.5" id="coUnitWtUsed" value="25" required />
+                <input type="number" step="0.5" id="coUnitWtUsed" value="25" oninput="updateCalcStrip('co')" required />
               </div>
             </div>
           </div>
 
-          <!-- Raw Lot 2 -->
           <div class="lot-box" id="coLot2Box" style="display:none;">
             <div class="lot-box-head">
-              <span>Raw Powder Used — Lot 2 (Split Lot)</span>
+              <span>Raw Powder Used — Lot 2 (Auto-FIFO / Editable)</span>
               <button type="button" class="link-btn danger" onclick="toggleSecondLot('co', false)">✕ Remove</button>
             </div>
             <div class="field" style="margin-bottom:8px;">
@@ -892,35 +858,18 @@
             </div>
             <div class="field" style="margin-bottom:0;">
               <label>Bags Used (Lot 2)</label>
-              <input type="number" step="0.5" min="0.5" id="coLot2Qty" placeholder="e.g. 2" oninput="syncLocationHint('co')" />
+              <input type="number" step="0.5" min="0.5" id="coLot2Qty" placeholder="Auto overflow" oninput="onManualLotQtyChange('co')" />
             </div>
           </div>
 
           <div class="field">
-            <label>Powder Used Name (Editable)</label>
-            <div class="bubble-wrap" id="coPowderUsedBubbles"></div>
-            <input type="text" id="coPowderUsed" placeholder="e.g. SWP" required />
+            <label>Powder Used Name (Auto from Lot Shortcut · Editable)</label>
+            <input type="text" id="coPowderUsed" placeholder="e.g. SWP" oninput="syncOutputPrefill('co')" required />
           </div>
 
           <div class="field">
-            <div class="helper-row" style="margin-bottom:5px;">
-              <label style="margin:0;">Qty (Bag) Used at Each Location</label>
-              <button type="button" class="link-btn" onclick="fillAllToDumping('co')">Put all in 25kg Dumping</button>
-            </div>
-            <div class="form-grid-3">
-              <div><input type="number" step="0.5" min="0" id="coDump25" placeholder="25kg Dump" /></div>
-              <div><input type="number" step="0.5" min="0" id="coBulkBag" placeholder="Bulk Bag" /></div>
-              <div><input type="number" step="0.5" min="0" id="coBulkBin" placeholder="Bulk Bin" /></div>
-            </div>
-            <div class="helper-row">
-              <span id="coLocSummary">Total lot bags: 0</span>
-              <span>Leave blank for "-"</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Change-Over Powder Name (Output)</label>
-            <div class="bubble-wrap" id="coOutPowderBubbles"></div>
+            <label>Change-Over Output Powder Name (Tap suffix shortcut to append)</label>
+            <div class="bubble-wrap" id="coSuffixBubbles"></div>
             <input type="text" id="coOutPowder" placeholder="e.g. SWP+SF" required />
           </div>
 
@@ -951,23 +900,40 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: STOCK IN & LOGS ==================== -->
-    <section class="view" id="view-logs">
+    <!-- ==================== VIEW 4: TRACEABILITY ==================== -->
+    <section class="view" id="view-trace">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔍 Batch Lineage & Traceability Map</h2>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="traceInput" placeholder="Enter Work Order, Raw Lot, PCO-xxxx, or PFO-xxxx..." oninput="renderTraceability()" />
+        </div>
+        <div class="bubble-wrap" id="traceQuickChips"></div>
+        <div id="traceResult">
+          <div class="empty-state">Type any Lot ID or Work Order above to trace Raw Lot → PCO → PFO → Work Orders.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MANAGE (STOCK IN / RECORDS / ANALYTICS / QUEUE) ==================== -->
+    <section class="view" id="view-manage">
       <div class="seg-tabs">
-        <button class="seg-btn active" id="seg-stockin" onclick="switchLogSub('stockin')">➕ Stock In</button>
-        <button class="seg-btn" id="seg-records" onclick="switchLogSub('records')">📋 Records</button>
-        <button class="seg-btn" id="seg-queue" onclick="switchLogSub('queue')">⏳ Queue (<span id="segQueueNum">0</span>)</button>
+        <button class="seg-btn active" id="seg-stockin" onclick="switchManageSub('stockin')">➕ Stock In</button>
+        <button class="seg-btn" id="seg-records" onclick="switchManageSub('records')">📋 Records</button>
+        <button class="seg-btn" id="seg-analytics" onclick="switchManageSub('analytics')">📈 Stats</button>
+        <button class="seg-btn" id="seg-queue" onclick="switchManageSub('queue')">⏳ (<span id="segQueueNum">0</span>)</button>
       </div>
 
-      <!-- Sub 1: New Raw Stock In -->
+      <!-- Sub 1: Raw Stock In -->
       <div id="sub-stockin">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📥 Add New Raw Powder Stock In</h2>
+            <h2 class="card-title">📥 Receive New Raw Powder Lot</h2>
             <span class="badge teal">Inventory</span>
           </div>
           <p style="font-size:12px; color:var(--muted); margin-top:0;">
-            Supports receiving the <b>same Lot Number</b> on a different Arrival Date — each arrival creates its own tracked block.
+            Supports receiving the <b>same Lot Number</b> on a different Arrival Date. Shortcut name auto-fills Powder Used in PCO &amp; PFO.
           </p>
           <form id="stockInForm" onsubmit="submitStockIn(event)">
             <div class="form-grid">
@@ -984,6 +950,11 @@
               <label>Powder Description</label>
               <input type="text" id="siDesc" value="DEMINERALIZED WHEY POWDER" required />
             </div>
+            <div class="field">
+              <label>Powder Used Shortcut Name (Auto-fills in PCO/PFO)</label>
+              <div class="bubble-wrap" id="siShortcutBubbles"></div>
+              <input type="text" id="siShortcut" placeholder="e.g. SWP or DWP" required />
+            </div>
             <div class="form-grid">
               <div class="field">
                 <label>Stock In (Bags)</label>
@@ -999,7 +970,7 @@
         </div>
       </div>
 
-      <!-- Sub 2: Recent Records -->
+      <!-- Sub 2: Records with Edit & Delete -->
       <div id="sub-records" style="display:none;">
         <div class="card">
           <div class="form-grid" style="margin-bottom:10px;">
@@ -1010,12 +981,38 @@
             <input type="text" id="recSearch" placeholder="Search WO, Lot, Name..." oninput="renderRecords()" />
           </div>
           <div id="recordsContainer">
-            <div class="empty-state">Sync to load recent records.</div>
+            <div class="empty-state">Sync to load records.</div>
           </div>
         </div>
       </div>
 
-      <!-- Sub 3: Offline Queue -->
+      <!-- Sub 3: Analytics & Export -->
+      <div id="sub-analytics" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📊 Line 1 vs Line 2 Operations</h2>
+          </div>
+          <div id="lineAnalyticsBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📅 Monthly Activity (2026)</h2>
+          </div>
+          <div id="monthlyAnalyticsBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📤 Export Audit Reports</h2>
+          </div>
+          <div class="form-grid">
+            <button class="mini-btn teal" style="padding:11px;" onclick="exportCSV('FO')">⬇ Export PFO CSV</button>
+            <button class="mini-btn" style="padding:11px;" onclick="exportCSV('CO')">⬇ Export PCO CSV</button>
+          </div>
+          <button class="mini-btn ghost" style="width:100%; margin-top:8px; padding:11px;" onclick="window.print()">🖨️ Print / Save Audit PDF</button>
+        </div>
+      </div>
+
+      <!-- Sub 4: Offline Queue -->
       <div id="sub-queue" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -1030,43 +1027,50 @@
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- BOTTOM NAV (5 TABS) -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
-      <span class="nav-ico">📊</span><span>Stock</span>
-    </button>
-    <button class="nav-btn" id="nav-fo" onclick="switchView('fo')">
-      <span class="nav-ico">🧪</span><span>Flush Out</span>
-    </button>
-    <button class="nav-btn" id="nav-co" onclick="switchView('co')">
-      <span class="nav-ico">🔄</span><span>Change Over</span>
-    </button>
-    <button class="nav-btn" id="nav-logs" onclick="switchView('logs')">
-      <span class="nav-ico">📥</span><span>Stock / Logs</span>
-    </button>
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')"><span class="nav-ico">📊</span><span>Stock</span></button>
+    <button class="nav-btn" id="nav-fo" onclick="switchView('fo')"><span class="nav-ico">🧪</span><span>Flush Out</span></button>
+    <button class="nav-btn" id="nav-co" onclick="switchView('co')"><span class="nav-ico">🔄</span><span>Change Over</span></button>
+    <button class="nav-btn" id="nav-trace" onclick="switchView('trace')"><span class="nav-ico">🔍</span><span>Trace</span></button>
+    <button class="nav-btn" id="nav-manage" onclick="switchView('manage')"><span class="nav-ico">📥</span><span>Manage</span></button>
   </nav>
 
-  <!-- SETTINGS MODAL -->
+  <!-- ==================== SETTINGS MODAL ==================== -->
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
       <div class="modal-head">
-        <h3>⚙️ Settings & Bubble Presets</h3>
+        <h3>⚙️ Settings, Alerts &amp; Bubbles</h3>
         <button class="close-btn" onclick="closeSettings()">✕</button>
       </div>
 
       <div class="field">
         <label>Google Apps Script Web App URL</label>
         <input type="text" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-        <div class="helper-row"><span>Paste the deployed Web App URL from your Google Sheet.</span></div>
       </div>
 
-      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+      <div class="form-grid-3">
+        <div class="field">
+          <label>WO Prefix</label>
+          <input type="text" id="cfgWoPrefix" placeholder="PRD26-" />
+        </div>
+        <div class="field">
+          <label>Low Stock (Bags)</label>
+          <input type="number" id="cfgLowStock" min="1" />
+        </div>
+        <div class="field">
+          <label>PCO Aging (Days)</label>
+          <input type="number" id="cfgAgingDays" min="1" />
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
 
       <div class="field">
         <label>Supervisor Bubbles</label>
         <div class="chip-editor" id="editSupervisors"></div>
         <div class="add-row">
-          <input type="text" id="addSupInput" placeholder="Add supervisor name..." />
+          <input type="text" id="addSupInput" placeholder="Add supervisor..." />
           <button type="button" onclick="addBubbleItem('supervisors', 'addSupInput')">Add</button>
         </div>
       </div>
@@ -1081,48 +1085,166 @@
       </div>
 
       <div class="field">
-        <label>Line Bubbles</label>
-        <div class="chip-editor" id="editLines"></div>
+        <label>Raw Powder Shortcut Presets (e.g. SWP, DWP)</label>
+        <div class="chip-editor" id="editRawShortcuts"></div>
         <div class="add-row">
-          <input type="text" id="addLineInput" placeholder="Add line (e.g. Line 3)..." />
-          <button type="button" onclick="addBubbleItem('lines', 'addLineInput')">Add</button>
+          <input type="text" id="addRawShortcutInput" placeholder="Add raw shortcut..." />
+          <button type="button" onclick="addBubbleItem('rawShortcuts', 'addRawShortcutInput')">Add</button>
         </div>
       </div>
 
       <div class="field">
-        <label>Powder Name Presets</label>
-        <div class="chip-editor" id="editPowders"></div>
+        <label>Output Powder Suffix Shortcuts (Appended to Powder Used)</label>
+        <div class="chip-editor" id="editOutputSuffixes"></div>
         <div class="add-row">
-          <input type="text" id="addPowderInput" placeholder="Add powder name..." />
-          <button type="button" onclick="addBubbleItem('powders', 'addPowderInput')">Add</button>
+          <input type="text" id="addSuffixInput" placeholder="e.g. +SMP, +WPC, +SF..." />
+          <button type="button" onclick="addBubbleItem('outputSuffixes', 'addSuffixInput')">Add</button>
         </div>
       </div>
 
-      <button class="btn-primary navy" onclick="saveSettings()">Save Settings & Sync Bubbles</button>
+      <button class="btn-primary navy" onclick="saveSettings()">Save Settings &amp; Sync to All Users</button>
     </div>
   </div>
 
-  <!-- TOAST -->
+  <!-- ==================== EDIT RAW LOT MODAL ==================== -->
+  <div class="modal-backdrop" id="editRawModal" onclick="if(event.target===this) closeModal('editRawModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>✏️ Edit Raw Powder Lot</h3>
+        <button class="close-btn" onclick="closeModal('editRawModal')">✕</button>
+      </div>
+      <form onsubmit="submitEditRawLot(event)">
+        <input type="hidden" id="erHeaderRow" />
+        <div class="form-grid">
+          <div class="field"><label>Date Arrived</label><input type="date" id="erDate" required /></div>
+          <div class="field"><label>Lot Number</label><input type="text" id="erLotNo" required /></div>
+        </div>
+        <div class="field"><label>Powder Description</label><input type="text" id="erDesc" required /></div>
+        <div class="field">
+          <label>Powder Used Shortcut Name</label>
+          <div class="bubble-wrap" id="erShortcutBubbles"></div>
+          <input type="text" id="erShortcut" required />
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Initial Stock (Bags)</label><input type="number" step="1" min="1" id="erInitStock" required /></div>
+          <div class="field"><label>Unit Wt (kg)</label><input type="number" step="0.5" id="erWt" required /></div>
+        </div>
+        <button type="submit" class="btn-primary navy" id="erSubmitBtn">Save Raw Lot Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT PFO / PCO RECORD MODAL ==================== -->
+  <div class="modal-backdrop" id="editRecModal" onclick="if(event.target===this) closeModal('editRecModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="editRecTitle">✏️ Edit Record</h3>
+        <button class="close-btn" onclick="closeModal('editRecModal')">✕</button>
+      </div>
+      <form onsubmit="submitEditRecord(event)">
+        <input type="hidden" id="edType" />
+        <input type="hidden" id="edRow" />
+        <input type="hidden" id="edOrigLot" />
+
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="edDate" required /></div>
+          <div class="field"><label>Lot No.</label><input type="text" id="edLotNo" required /></div>
+        </div>
+
+        <div class="field">
+          <label>Line</label>
+          <div class="bubble-wrap" id="edLineBubbles"></div>
+          <input type="hidden" id="edLine" value="Line 1" />
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label id="edWo1Label">Previous WO</label><input type="text" id="edWo1" required /></div>
+          <div class="field"><label id="edWo2Label">Next WO</label><input type="text" id="edWo2" required /></div>
+        </div>
+
+        <div class="field">
+          <label>Qty at Each Location (Blank = 0)</label>
+          <div class="form-grid-3">
+            <div><input type="number" step="0.5" min="0" id="edDump25" placeholder="25kg Dump" /></div>
+            <div><input type="number" step="0.5" min="0" id="edBulkBag" placeholder="Bulk Bag" /></div>
+            <div><input type="number" step="0.5" min="0" id="edBulkBin" placeholder="Bulk Bin" /></div>
+          </div>
+        </div>
+
+        <div class="lot-box">
+          <div class="lot-box-head">
+            <span>Re-assign Source Lot(s)? (Optional — leave blank to keep current stock deduction)</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">Current Lot Used: <b id="edCurrentLotUsed"></b></div>
+          <div class="form-grid">
+            <select id="edLot1Select"><option value="">-- Keep Existing Lots --</option></select>
+            <input type="number" step="0.5" min="0" id="edLot1Qty" placeholder="New Lot 1 Bags" />
+          </div>
+          <div class="form-grid" style="margin-top:6px;">
+            <select id="edLot2Select"><option value="">-- Optional 2nd Lot --</option></select>
+            <input type="number" step="0.5" min="0" id="edLot2Qty" placeholder="New Lot 2 Bags" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>Powder Used Name</label><input type="text" id="edPowderUsed" required /></div>
+          <div class="field"><label>Input Unit Wt (kg)</label><input type="number" step="0.5" id="edUnitWtUsed" required /></div>
+        </div>
+
+        <div class="field">
+          <label>Output Powder Name</label>
+          <div class="bubble-wrap" id="edSuffixBubbles"></div>
+          <input type="text" id="edOutPowder" required />
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>Output Qty (Bags)</label><input type="number" step="0.5" min="0.5" id="edOutQty" required /></div>
+          <div class="field"><label>Output Unit Wt (kg)</label><input type="number" step="0.5" id="edOutUnitWt" required /></div>
+        </div>
+
+        <div class="field">
+          <label>Supervisor</label>
+          <div class="bubble-wrap" id="edSupBubbles"></div>
+          <input type="text" id="edSup" required />
+        </div>
+
+        <div class="field" id="edQcField">
+          <label>Verified by QC</label>
+          <div class="bubble-wrap" id="edQcBubbles"></div>
+          <input type="text" id="edQc" />
+        </div>
+
+        <div class="field"><label>Remarks</label><input type="text" id="edRemarks" /></div>
+
+        <button type="submit" class="btn-primary navy" id="edSubmitBtn">Save Changes &amp; Recalculate</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
-    /* ==================== STATE & STORAGE ==================== */
+    /* ==================== STORAGE & DEFAULTS ==================== */
     const STORAGE_KEYS = {
       API_URL: 'pioneer_cofo_api_url_v1',
-      STATE:   'pioneer_cofo_cached_state_v1',
-      CONFIG:  'pioneer_cofo_bubble_config_v1',
-      QUEUE:   'pioneer_cofo_offline_queue_v1'
+      STATE:   'pioneer_cofo_cached_state_v2',
+      CONFIG:  'pioneer_cofo_bubble_config_v2',
+      QUEUE:   'pioneer_cofo_offline_queue_v2'
     };
 
-    const DEFAULT_BUBBLES = {
+    const DEFAULT_CONFIG = {
+      woPrefix: 'PRD26-',
+      lowStockThreshold: 20,
+      pcoAgingDays: 14,
       supervisors: ['ANSON', 'BALAJI', 'CHI HUI', 'THALAPATHY', 'GIRI', 'PRABU'],
       qcList: ['MOHAN', 'KISHORE', 'KIRTHANA', 'VIDHYA', 'HANA', 'MANI'],
-      lines: ['Line 1', 'Line 2'],
-      powders: ['SWP', 'DWP', 'SWP+SMP', 'SWP+WPC', 'SWP+SF', 'SWP+MPF', 'SMP+DWP', 'DWP+WPC', 'DWP+SF']
+      rawShortcuts: ['SWP', 'DWP', 'SMP', 'WP'],
+      outputSuffixes: ['+SMP', '+WPC', '+SF', '+MPF', '+WPC 34', '+WPC 35', '+NP']
     };
 
     let appState = {
       activeRawLots: [],
+      allRawLots: [],
       availablePcoLots: [],
       foRecords: [],
       coRecords: [],
@@ -1130,57 +1252,50 @@
       nextPco: 'PCO-1531'
     };
 
-    let bubbleConfig = loadJSON(STORAGE_KEYS.CONFIG, DEFAULT_BUBBLES);
+    let config = loadJSON(STORAGE_KEYS.CONFIG, DEFAULT_CONFIG);
     let offlineQueue = loadJSON(STORAGE_KEYS.QUEUE, []);
 
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : structuredClone(fallback);
+        return raw ? Object.assign(structuredClone(fallback), JSON.parse(raw)) : structuredClone(fallback);
       } catch {
         return structuredClone(fallback);
       }
     }
 
-    function getApiUrl() {
-      return (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim();
-    }
-
+    function getApiUrl() { return (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim(); }
     function todayISO() {
       const d = new Date();
-      const tzOffset = d.getTimezoneOffset() * 60000;
-      return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    function todayDMY() {
+      const [y, m, d] = todayISO().split('-');
+      return `${d}.${m}.${y}`;
     }
 
     /* ==================== INIT ==================== */
     window.addEventListener('DOMContentLoaded', () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
-      // Default dates
-      document.getElementById('foDate').value = todayISO();
-      document.getElementById('coDate').value = todayISO();
-      document.getElementById('siDate').value = todayISO();
-
-      // Load cached state
       const cached = loadJSON(STORAGE_KEYS.STATE, null);
-      if (cached) {
-        appState = Object.assign(appState, cached);
-      }
+      if (cached) appState = Object.assign(appState, cached);
+
+      resetFormDefaults('fo');
+      resetFormDefaults('co');
+      document.getElementById('siDate').value = todayISO();
 
       renderAllBubbles();
       renderDashboard();
       populateLotDropdowns();
       renderRecords();
+      renderAnalytics();
+      renderTraceQuickChips();
       renderQueueUI();
       updateNetworkStatus();
 
-      if (getApiUrl()) {
-        fetchLiveState(false);
-      } else {
-        document.getElementById('setupBanner').classList.add('show');
-      }
+      if (getApiUrl()) fetchLiveState(false);
+      else document.getElementById('setupBanner').classList.add('show');
 
       window.addEventListener('online', () => {
         updateNetworkStatus();
@@ -1192,27 +1307,46 @@
       window.addEventListener('offline', updateNetworkStatus);
     });
 
+    function resetFormDefaults(prefix) {
+      const wo = config.woPrefix || 'PRD26-';
+      if (prefix === 'fo') {
+        document.getElementById('foDate').value = todayISO();
+        document.getElementById('foLotNo').value = appState.nextPfo;
+        document.getElementById('foPrevWo').value = wo;
+        document.getElementById('foNextWo').value = wo;
+        document.getElementById('foUnitWtUsed').value = 25;
+        document.getElementById('foOutUnitWt').value = 25;
+        document.getElementById('foRemarks').value = 'MICRO TEST';
+        document.getElementById('foLine').value = 'Line 1';
+        toggleSecondLot('fo', false);
+        updateCalcStrip('fo');
+      } else {
+        document.getElementById('coDate').value = todayISO();
+        document.getElementById('coLotNo').value = appState.nextPco;
+        document.getElementById('coFromWo').value = wo;
+        document.getElementById('coToWo').value = wo;
+        document.getElementById('coUnitWtUsed').value = 25;
+        document.getElementById('coOutUnitWt').value = 25;
+        document.getElementById('coRemarks').value = 'Can be used for next flush out';
+        document.getElementById('coLine').value = 'Line 1';
+        toggleSecondLot('co', false);
+        updateCalcStrip('co');
+      }
+    }
+
     function updateNetworkStatus() {
       const online = navigator.onLine;
-      const dot = document.getElementById('netDot');
-      const label = document.getElementById('netLabel');
       const urlSet = !!getApiUrl();
-      dot.className = 'dot' + (!online ? ' offline' : (!urlSet ? ' error' : ''));
-      label.textContent = !online ? 'Offline Mode' : (!urlSet ? 'Not Connected' : 'Live Connected');
+      document.getElementById('netDot').className = 'dot' + (!online ? ' offline' : (!urlSet ? ' error' : ''));
+      document.getElementById('netLabel').textContent = !online ? 'Offline Mode' : (!urlSet ? 'Not Connected' : 'Live Connected');
       document.getElementById('setupBanner').classList.toggle('show', !urlSet);
     }
 
-    /* ==================== API CALLS ==================== */
+    /* ==================== API ==================== */
     async function fetchLiveState(manual) {
       const url = getApiUrl();
-      if (!url) {
-        if (manual) openSettings();
-        return;
-      }
-      if (!navigator.onLine) {
-        if (manual) showToast('Offline — showing cached stock.', 'warn');
-        return;
-      }
+      if (!url) { if (manual) openSettings(); return; }
+      if (!navigator.onLine) { if (manual) showToast('Offline — showing cached data.', 'warn'); return; }
       const btn = document.getElementById('refreshBtn');
       btn.textContent = '⏳';
       try {
@@ -1238,13 +1372,14 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Server rejected request');
+      if (!data.ok) throw new Error(data.error || 'Server error');
       applyServerState(data);
       return data;
     }
 
     function applyServerState(data) {
       appState.activeRawLots = data.activeRawLots || [];
+      appState.allRawLots = data.allRawLots || [];
       appState.availablePcoLots = data.availablePcoLots || [];
       appState.foRecords = data.foRecords || [];
       appState.coRecords = data.coRecords || [];
@@ -1252,10 +1387,9 @@
       if (data.nextPco) appState.nextPco = data.nextPco;
 
       if (data.bubbleConfig) {
-        bubbleConfig = Object.assign({}, DEFAULT_BUBBLES, data.bubbleConfig);
-        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(bubbleConfig));
+        config = Object.assign({}, DEFAULT_CONFIG, data.bubbleConfig);
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
       }
-
       localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
 
       document.getElementById('foLotNo').value = appState.nextPfo;
@@ -1263,10 +1397,18 @@
       document.getElementById('coLotNo').value = appState.nextPco;
       document.getElementById('coNextBadge').textContent = appState.nextPco;
 
+      // Update WO prefixes if fields are empty or still default
+      ['foPrevWo', 'foNextWo', 'coFromWo', 'coToWo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value || el.value.endsWith('-')) el.value = config.woPrefix || 'PRD26-';
+      });
+
       renderAllBubbles();
       renderDashboard();
       populateLotDropdowns();
       renderRecords();
+      renderAnalytics();
+      renderTraceQuickChips();
     }
 
     /* ==================== NAVIGATION ==================== */
@@ -1278,62 +1420,146 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function switchLogSub(sub) {
-      ['stockin', 'records', 'queue'].forEach(k => {
+    function switchManageSub(sub) {
+      ['stockin', 'records', 'analytics', 'queue'].forEach(k => {
         document.getElementById('sub-' + k).style.display = (k === sub) ? 'block' : 'none';
         document.getElementById('seg-' + k).classList.toggle('active', k === sub);
       });
     }
 
-    /* ==================== DASHBOARD ==================== */
+    /* ==================== DASHBOARD (RAW TOP -> PCO BELOW, BOTH LATEST FIRST) ==================== */
+    function daysSinceDMY(dmy) {
+      const m = String(dmy || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) return 0;
+      const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return Math.max(0, Math.floor((Date.now() - dt.getTime()) / 86400000));
+    }
+
     function renderDashboard() {
       const rawLots = appState.activeRawLots || [];
       const pcoLots = (appState.availablePcoLots || []).filter(p => Number(p.qtyLeft) > 0);
       const totalRawBags = rawLots.reduce((s, x) => s + Number(x.balance || 0), 0);
+      const totalRawKg = rawLots.reduce((s, x) => s + Number(x.balance || 0) * Number(x.unitWt || 25), 0);
+      const totalPcoBags = pcoLots.reduce((s, x) => s + Number(x.qtyLeft || 0), 0);
 
-      document.getElementById('kpiRawLots').textContent = rawLots.length;
+      const td = todayDMY();
+      const todayFo = (appState.foRecords || []).filter(r => r.date === td).length;
+      const todayCo = (appState.coRecords || []).filter(r => r.date === td).length;
+
       document.getElementById('kpiRawBags').textContent = totalRawBags;
+      document.getElementById('kpiRawWeight').textContent = `${totalRawKg.toLocaleString()} kg · ${rawLots.length} lots`;
       document.getElementById('kpiPcoLots').textContent = pcoLots.length;
+      document.getElementById('kpiPcoBags').textContent = `${totalPcoBags} bags usable`;
+      document.getElementById('kpiTodayOps').textContent = todayCo + todayFo;
+      document.getElementById('kpiTodaySplit').textContent = `${todayCo} PCO · ${todayFo} PFO`;
       document.getElementById('kpiQueue').textContent = offlineQueue.length;
-      document.getElementById('pcoBadgeCount').textContent = pcoLots.length + ' active';
       document.getElementById('rawBadgeCount').textContent = rawLots.length + ' active';
+      document.getElementById('pcoBadgeCount').textContent = pcoLots.length + ' active';
 
-      // Available PCO (Yellow)
-      const pcoEl = document.getElementById('dashPcoList');
-      if (!pcoLots.length) {
-        pcoEl.innerHTML = '<div class="empty-state">No leftover PCO stock available (0 balance items are hidden).</div>';
-      } else {
-        pcoEl.innerHTML = pcoLots.map(p => `
-          <div class="stock-item pco-yellow">
-            <div class="stock-main">
-              <div class="stock-lot">${esc(p.pcoLot)} · ${esc(p.powderName)}</div>
-              <div class="stock-meta">${esc(p.date)} · ${esc(p.line)} · WO: ${esc(p.fromWo)} → ${esc(p.toWo)}</div>
-            </div>
-            <div class="stock-right">
-              <div class="stock-bags">${p.qtyLeft} <span>bags left</span></div>
-              <button class="mini-btn" onclick="quickUsePco('${escAttr(p.pcoLot)}')">Use in PFO →</button>
-            </div>
-          </div>
-        `).join('');
+      // Low-stock & PCO aging alerts
+      const alerts = [];
+      const lowThresh = Number(config.lowStockThreshold || 20);
+      const ageThresh = Number(config.pcoAgingDays || 14);
+      if (rawLots.length > 0 && totalRawBags < lowThresh) {
+        alerts.push(`<div class="alert-box red">⚠️ <b>Low Raw Stock Alert:</b> Total active raw powder is ${totalRawBags} bags (below threshold of ${lowThresh} bags).</div>`);
       }
+      const agingPcos = pcoLots.filter(p => daysSinceDMY(p.date) >= ageThresh);
+      if (agingPcos.length > 0) {
+        alerts.push(`<div class="alert-box amber">⏰ <b>PCO Aging Alert:</b> ${agingPcos.length} reusable PCO lot(s) have been sitting unused for &ge; ${ageThresh} days (${agingPcos.slice(0, 3).map(x => x.pcoLot).join(', ')}).</div>`);
+      }
+      document.getElementById('alertsContainer').innerHTML = alerts.join('');
 
-      // Active Raw Lots
+      // 1. ACTIVE RAW STOCK AT TOP (Latest First) + Progress Bars + Expandable Ledger + Edit/Delete
       const rawEl = document.getElementById('dashRawList');
       if (!rawLots.length) {
         rawEl.innerHTML = '<div class="empty-state">No active raw lots with balance &gt; 0.</div>';
       } else {
-        rawEl.innerHTML = rawLots.map(r => `
-          <div class="stock-item">
-            <div class="stock-main">
-              <div class="stock-lot">${esc(r.lotNo)} <span class="badge" style="margin-left:4px;">Arr: ${esc(r.dateArrived)}</span></div>
-              <div class="stock-meta">${esc(r.description)} · ${r.unitWt} kg/bag</div>
+        rawEl.innerHTML = rawLots.map((r, idx) => {
+          const init = Math.max(Number(r.initialStock || r.balance), Number(r.balance || 0), 1);
+          const pct = Math.min(100, Math.round((Number(r.balance) / init) * 100));
+          const fillCls = Number(r.balance) < lowThresh ? 'low' : (pct < 40 ? 'mid' : '');
+          const ledgerRows = (r.ledger || []).slice().reverse();
+          const ledgerHtml = ledgerRows.length
+            ? `<table class="ledger-table"><thead><tr><th>Date</th><th>Used For</th><th>Out</th><th>Bal</th></tr></thead><tbody>` +
+              ledgerRows.map(l => `<tr><td>${esc(l.dateUsed)}</td><td><b>${esc(l.usedFor)}</b></td><td>-${l.issueOut}</td><td>${l.balance}</td></tr>`).join('') +
+              `</tbody></table>`
+            : '<div style="color:var(--muted); padding:4px;">No deductions yet.</div>';
+
+          return `
+            <div class="stock-item">
+              <div class="stock-row">
+                <div class="stock-main">
+                  <div class="stock-lot">
+                    ${esc(r.lotNo)}
+                    <span class="badge teal">${esc(r.shortcut || 'SWP')}</span>
+                    <span class="badge">Arr: ${esc(r.dateArrived)}</span>
+                  </div>
+                  <div class="stock-meta">${esc(r.description)} · ${r.unitWt} kg/bag · ${(r.balance * r.unitWt).toLocaleString()} kg left</div>
+                </div>
+                <div class="stock-right">
+                  <div class="stock-bags">${r.balance} <span>/ ${init}</span></div>
+                </div>
+              </div>
+              <div class="prog-track"><div class="prog-fill ${fillCls}" style="width:${pct}%"></div></div>
+              <div class="stock-actions">
+                <button class="mini-btn ghost" onclick="toggleLedger('led-${idx}')">📜 Ledger (${ledgerRows.length})</button>
+                <div style="display:flex; gap:6px;">
+                  <button class="mini-btn ghost" onclick="openEditRawModal(${r.headerRow})">✏️ Edit</button>
+                  <button class="mini-btn danger" onclick="deleteRawLot(${r.headerRow}, '${escAttr(r.lotNo)}')">🗑️</button>
+                </div>
+              </div>
+              <div class="ledger-panel" id="led-${idx}">${ledgerHtml}</div>
             </div>
-            <div class="stock-right">
-              <div class="stock-bags">${r.balance} <span>bags</span></div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
+
+      // 2. AVAILABLE PCO STOCK BELOW (Latest First)
+      const pcoEl = document.getElementById('dashPcoList');
+      if (!pcoLots.length) {
+        pcoEl.innerHTML = '<div class="empty-state">No leftover PCO stock available (0 balance items are hidden).</div>';
+      } else {
+        pcoEl.innerHTML = pcoLots.map(p => {
+          const age = daysSinceDMY(p.date);
+          const ageBadge = age >= ageThresh ? `<span class="badge red">${age}d old</span>` : `<span class="badge">${age}d</span>`;
+          return `
+            <div class="stock-item pco-yellow">
+              <div class="stock-row">
+                <div class="stock-main">
+                  <div class="stock-lot">${esc(p.pcoLot)} · ${esc(p.powderName)} ${ageBadge}</div>
+                  <div class="stock-meta">${esc(p.date)} · ${esc(p.line)} · WO: ${esc(p.fromWo)} → ${esc(p.toWo)}</div>
+                </div>
+                <div class="stock-right">
+                  <div class="stock-bags">${p.qtyLeft} <span>bags left</span></div>
+                  <button class="mini-btn" style="margin-top:4px;" onclick="quickUsePco('${escAttr(p.pcoLot)}')">Use in PFO →</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Recent Activity Stream (Top 6 combined)
+      const combined = [
+        ...(appState.foRecords || []).slice(0, 6).map(r => ({ type: 'PFO', lot: r.pfoLot, date: r.date, line: r.line, detail: `${r.foPowderName} (${r.qtyProd} bags) · WO ${r.prevWo} → ${r.nextWo}` })),
+        ...(appState.coRecords || []).slice(0, 6).map(r => ({ type: 'PCO', lot: r.pcoLot, date: r.date, line: r.line, detail: `${r.powderName} (${r.qtyProd} bags) · WO ${r.fromWo} → ${r.toWo}` }))
+      ].slice(0, 8);
+      const actEl = document.getElementById('recentActivityList');
+      actEl.innerHTML = combined.length
+        ? combined.map(a => `
+            <div class="log-card" style="padding:8px 10px; margin-bottom:7px; cursor:pointer;" onclick="jumpToTrace('${escAttr(a.lot)}')">
+              <div class="log-top">
+                <span><span class="badge ${a.type === 'PCO' ? 'yellow' : 'teal'}">${a.type}</span> ${esc(a.lot)}</span>
+                <span class="log-muted" style="margin:0;">${esc(a.date)} · ${esc(a.line)}</span>
+              </div>
+              <div class="log-muted">${esc(a.detail)}</div>
+            </div>
+          `).join('')
+        : '<div class="empty-state">No recent activity yet.</div>';
+    }
+
+    function toggleLedger(id) {
+      document.getElementById(id).classList.toggle('open');
     }
 
     function quickUsePco(pcoLot) {
@@ -1349,56 +1575,107 @@
       }
     }
 
-    /* ==================== LOT DROPDOWNS (2 LOTS + DUPLICATE DATE SUPPORT) ==================== */
+    /* ==================== LOCATION FIRST -> AUTO-CALC + AUTO-FIFO 2-LOT SPLIT ==================== */
+    function getLocTotal(prefix) {
+      const a = parseFloat(document.getElementById(prefix + 'Dump25').value) || 0;
+      const b = parseFloat(document.getElementById(prefix + 'BulkBag').value) || 0;
+      const c = parseFloat(document.getElementById(prefix + 'BulkBin').value) || 0;
+      return a + b + c;
+    }
+
+    function onLocationChange(prefix) {
+      const total = getLocTotal(prefix);
+      autoDistributeLots(prefix, total);
+      updateCalcStrip(prefix);
+    }
+
+    function autoDistributeLots(prefix, total) {
+      const lot2Visible = document.getElementById(prefix + 'Lot2Box').style.display !== 'none';
+      const s1 = document.getElementById(prefix + 'Lot1Select');
+      const opt1 = s1.options[s1.selectedIndex];
+      const bal1 = opt1 && opt1.value ? (parseFloat(opt1.getAttribute('data-bal')) || 0) : 0;
+
+      if (!lot2Visible) {
+        document.getElementById(prefix + 'Lot1Qty').value = total > 0 ? total : '';
+      } else {
+        // Auto-FIFO: fill Lot 1 up to its available balance, overflow remainder to Lot 2
+        if (total > 0) {
+          const take1 = bal1 > 0 ? Math.min(total, bal1) : total;
+          const take2 = Math.max(0, +(total - take1).toFixed(2));
+          document.getElementById(prefix + 'Lot1Qty').value = take1 > 0 ? take1 : '';
+          document.getElementById(prefix + 'Lot2Qty').value = take2 > 0 ? take2 : '';
+        } else {
+          document.getElementById(prefix + 'Lot1Qty').value = '';
+          document.getElementById(prefix + 'Lot2Qty').value = '';
+        }
+      }
+    }
+
+    function onManualLotQtyChange(prefix) {
+      updateCalcStrip(prefix);
+    }
+
+    function updateCalcStrip(prefix) {
+      const locTotal = getLocTotal(prefix);
+      const q1 = parseFloat(document.getElementById(prefix + 'Lot1Qty').value) || 0;
+      const lot2Visible = document.getElementById(prefix + 'Lot2Box').style.display !== 'none';
+      const q2 = lot2Visible ? (parseFloat(document.getElementById(prefix + 'Lot2Qty').value) || 0) : 0;
+      const lotTotal = q1 + q2;
+      const wt = parseFloat(document.getElementById(prefix + 'UnitWtUsed').value) || 25;
+      const effectiveBags = locTotal > 0 ? locTotal : lotTotal;
+
+      const strip = document.getElementById(prefix + 'CalcStrip');
+      const mismatch = locTotal > 0 && lotTotal > 0 && Math.abs(locTotal - lotTotal) > 0.01;
+      strip.classList.toggle('mismatch', mismatch);
+
+      document.getElementById(prefix + 'CalcBags').textContent = mismatch
+        ? `⚠️ Mismatch: Loc ${locTotal} vs Lots ${lotTotal}`
+        : `Total Bags: ${effectiveBags}`;
+      document.getElementById(prefix + 'CalcWeight').textContent = `Total Wt: ${(effectiveBags * wt).toLocaleString()} kg`;
+    }
+
+    /* ==================== LOT DROPDOWNS + SHORTCUT PREFILL ==================== */
     function populateLotDropdowns() {
       const rawLots = appState.activeRawLots || [];
       const pcoLots = (appState.availablePcoLots || []).filter(p => Number(p.qtyLeft) > 0);
 
-      // Flush Out options: Both Raw Lots AND Available PCO Lots
       let foHtml = '<option value="">-- Select Raw Lot or Available PCO --</option>';
+      if (rawLots.length) {
+        foHtml += '<optgroup label="📦 Active Raw Powder Lots (Latest First)">';
+        rawLots.forEach(r => {
+          foHtml += `<option value="RAW|${escAttr(r.lotNo)}|${escAttr(r.dateArrived)}" data-powder="${escAttr(r.shortcut || 'SWP')}" data-wt="${r.unitWt}" data-bal="${r.balance}">${esc(r.lotNo)} (${esc(r.shortcut || 'SWP')}) [Arr: ${esc(r.dateArrived)}] — ${r.balance} bags</option>`;
+        });
+        foHtml += '</optgroup>';
+      }
       if (pcoLots.length) {
-        foHtml += '<optgroup label="🟡 Available PCO Stock (Left > 0)">';
+        foHtml += '<optgroup label="🟡 Available PCO Stock (Latest First)">';
         pcoLots.forEach(p => {
           foHtml += `<option value="PCO|${escAttr(p.pcoLot)}" data-powder="${escAttr(p.powderName)}" data-wt="${p.unitWt}" data-bal="${p.qtyLeft}">${esc(p.pcoLot)} — ${esc(p.powderName)} (${p.qtyLeft} bags left)</option>`;
         });
         foHtml += '</optgroup>';
       }
-      if (rawLots.length) {
-        foHtml += '<optgroup label="📦 Active Raw Powder Lots">';
-        rawLots.forEach(r => {
-          foHtml += `<option value="RAW|${escAttr(r.lotNo)}|${escAttr(r.dateArrived)}" data-powder="${escAttr(shortPowder(r.description))}" data-wt="${r.unitWt}" data-bal="${r.balance}">${esc(r.lotNo)} [Arr: ${esc(r.dateArrived)}] — ${r.balance} bags</option>`;
-        });
-        foHtml += '</optgroup>';
-      }
-
       document.getElementById('foLot1Select').innerHTML = foHtml;
       document.getElementById('foLot2Select').innerHTML = foHtml;
 
-      // Change Over options: Active Raw Lots only
       let coHtml = '<option value="">-- Select Active Raw Lot --</option>';
       rawLots.forEach(r => {
-        coHtml += `<option value="RAW|${escAttr(r.lotNo)}|${escAttr(r.dateArrived)}" data-powder="${escAttr(shortPowder(r.description))}" data-wt="${r.unitWt}" data-bal="${r.balance}">${esc(r.lotNo)} [Arr: ${esc(r.dateArrived)}] — ${r.balance} bags</option>`;
+        coHtml += `<option value="RAW|${escAttr(r.lotNo)}|${escAttr(r.dateArrived)}" data-powder="${escAttr(r.shortcut || 'SWP')}" data-wt="${r.unitWt}" data-bal="${r.balance}">${esc(r.lotNo)} (${esc(r.shortcut || 'SWP')}) [Arr: ${esc(r.dateArrived)}] — ${r.balance} bags</option>`;
       });
       document.getElementById('coLot1Select').innerHTML = coHtml;
       document.getElementById('coLot2Select').innerHTML = coHtml;
     }
 
-    function shortPowder(desc) {
-      const d = String(desc || '').toUpperCase();
-      if (d.includes('DEMINERALIZED') || d.includes('DEPROTEINIZED')) return 'DWP';
-      if (d.includes('SWEET WHEY')) return 'SWP';
-      return d.slice(0, 12) || 'SWP';
-    }
-
     function toggleSecondLot(prefix, show) {
       document.getElementById(prefix + 'Lot2Box').style.display = show ? 'block' : 'none';
       document.getElementById(prefix + 'AddLot2Btn').style.display = show ? 'none' : 'inline-block';
-      const s2 = document.getElementById(prefix + 'Lot2Select');
-      const q2 = document.getElementById(prefix + 'Lot2Qty');
-      s2.required = show;
-      q2.required = show;
-      if (!show) { s2.value = ''; q2.value = ''; }
-      syncLocationHint(prefix);
+      document.getElementById(prefix + 'Lot2Select').required = show;
+      document.getElementById(prefix + 'Lot2Qty').required = show;
+      if (!show) {
+        document.getElementById(prefix + 'Lot2Select').value = '';
+        document.getElementById(prefix + 'Lot2Qty').value = '';
+      }
+      autoDistributeLots(prefix, getLocTotal(prefix));
+      updateCalcStrip(prefix);
     }
 
     function onLotSelectChange(prefix, idx) {
@@ -1408,50 +1685,54 @@
       if (idx === 1) {
         const pName = opt.getAttribute('data-powder');
         const wt = opt.getAttribute('data-wt');
-        if (pName) document.getElementById(prefix + 'PowderUsed').value = pName;
-        if (wt) document.getElementById(prefix + 'UnitWtUsed').value = wt;
-        // If PCO selected, prefill qty with available balance
-        if (opt.value.startsWith('PCO|')) {
-          const bal = opt.getAttribute('data-bal');
-          if (bal && !document.getElementById(prefix + 'Lot1Qty').value) {
-            document.getElementById(prefix + 'Lot1Qty').value = bal;
-            syncLocationHint(prefix);
-          }
+        if (pName) {
+          document.getElementById(prefix + 'PowderUsed').value = pName;
+          document.getElementById(prefix + 'OutPowder').value = pName;
         }
+        if (wt) document.getElementById(prefix + 'UnitWtUsed').value = wt;
+      }
+      const locTotal = getLocTotal(prefix);
+      if (locTotal > 0) autoDistributeLots(prefix, locTotal);
+      updateCalcStrip(prefix);
+    }
+
+    function syncOutputPrefill(prefix) {
+      const used = document.getElementById(prefix + 'PowderUsed').value.trim();
+      const outEl = document.getElementById(prefix + 'OutPowder');
+      if (!outEl.value || outEl.value.length < used.length) {
+        outEl.value = used;
       }
     }
 
-    function syncLocationHint(prefix) {
-      const q1 = parseFloat(document.getElementById(prefix + 'Lot1Qty').value) || 0;
-      const q2 = document.getElementById(prefix + 'Lot2Box').style.display !== 'none'
-        ? (parseFloat(document.getElementById(prefix + 'Lot2Qty').value) || 0) : 0;
-      const total = q1 + q2;
-      document.getElementById(prefix + 'LocSummary').textContent = 'Total lot bags: ' + total;
-    }
-
-    function fillAllToDumping(prefix) {
-      const q1 = parseFloat(document.getElementById(prefix + 'Lot1Qty').value) || 0;
-      const q2 = document.getElementById(prefix + 'Lot2Box').style.display !== 'none'
-        ? (parseFloat(document.getElementById(prefix + 'Lot2Qty').value) || 0) : 0;
-      const total = q1 + q2;
-      if (total > 0) {
-        document.getElementById(prefix + 'Dump25').value = total;
-        document.getElementById(prefix + 'BulkBag').value = '';
-        document.getElementById(prefix + 'BulkBin').value = '';
-      }
-    }
-
-    /* ==================== BUBBLES (EDITABLE) ==================== */
+    /* ==================== BUBBLES ==================== */
     function renderAllBubbles() {
-      buildBubbles('foLineBubbles', bubbleConfig.lines, 'foLine', true);
-      buildBubbles('coLineBubbles', bubbleConfig.lines, 'coLine', true);
-      buildBubbles('foSupBubbles', bubbleConfig.supervisors, 'foSup', false);
-      buildBubbles('coSupBubbles', bubbleConfig.supervisors, 'coSup', false);
-      buildBubbles('foQcBubbles', bubbleConfig.qcList, 'foQc', true);
-      buildBubbles('foPowderUsedBubbles', bubbleConfig.powders.slice(0, 6), 'foPowderUsed', false);
-      buildBubbles('foOutPowderBubbles', bubbleConfig.powders, 'foOutPowder', true);
-      buildBubbles('coPowderUsedBubbles', bubbleConfig.powders.slice(0, 4), 'coPowderUsed', false);
-      buildBubbles('coOutPowderBubbles', bubbleConfig.powders, 'coOutPowder', true);
+      buildLineOnlyBubbles('foLineBubbles', 'foLine');
+      buildLineOnlyBubbles('coLineBubbles', 'coLine');
+      buildBubbles('foSupBubbles', config.supervisors, 'foSup', false);
+      buildBubbles('coSupBubbles', config.supervisors, 'coSup', false);
+      buildBubbles('foQcBubbles', config.qcList, 'foQc', true);
+      buildBubbles('siShortcutBubbles', config.rawShortcuts, 'siShortcut', true);
+      buildSuffixBubbles('foSuffixBubbles', 'foPowderUsed', 'foOutPowder');
+      buildSuffixBubbles('coSuffixBubbles', 'coPowderUsed', 'coOutPowder');
+    }
+
+    function buildLineOnlyBubbles(containerId, hiddenId) {
+      const wrap = document.getElementById(containerId);
+      const hidden = document.getElementById(hiddenId);
+      if (!wrap || !hidden) return;
+      wrap.innerHTML = '';
+      ['Line 1', 'Line 2'].forEach(line => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bubble line-big teal-sel' + (hidden.value === line ? ' selected' : '');
+        btn.textContent = line;
+        btn.onclick = () => {
+          hidden.value = line;
+          wrap.querySelectorAll('.bubble').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        };
+        wrap.appendChild(btn);
+      });
     }
 
     function buildBubbles(containerId, items, inputId, tealStyle) {
@@ -1478,12 +1759,31 @@
       };
     }
 
-    /* ==================== FORM SUBMISSIONS + OFFLINE QUEUE ==================== */
+    function buildSuffixBubbles(containerId, usedInputId, outInputId) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      (config.outputSuffixes || []).forEach(sfx => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bubble suffix-chip';
+        btn.textContent = sfx;
+        btn.onclick = () => {
+          const base = document.getElementById(usedInputId).value.trim();
+          const outEl = document.getElementById(outInputId);
+          const cleanSfx = sfx.startsWith('+') ? sfx : '+' + sfx;
+          outEl.value = base ? (base + cleanSfx) : sfx.replace(/^\+/, '');
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    /* ==================== SUBMISSIONS + OFFLINE QUEUE ==================== */
     function parseSelectedLots(prefix) {
       const lots = [];
       const s1 = document.getElementById(prefix + 'Lot1Select').value;
       const q1 = parseFloat(document.getElementById(prefix + 'Lot1Qty').value) || 0;
-      if (!s1 || q1 <= 0) throw new Error('Please select Lot 1 and enter bags used.');
+      if (!s1 || q1 <= 0) throw new Error('Select Lot 1 and enter bags used.');
       lots.push(decodeLotVal(s1, q1));
 
       if (document.getElementById(prefix + 'Lot2Box').style.display !== 'none') {
@@ -1491,14 +1791,20 @@
         const q2 = parseFloat(document.getElementById(prefix + 'Lot2Qty').value) || 0;
         if (s2 && q2 > 0) lots.push(decodeLotVal(s2, q2));
       }
+
+      const locTotal = getLocTotal(prefix);
+      const lotTotal = lots.reduce((s, x) => s + x.qty, 0);
+      if (locTotal > 0 && Math.abs(locTotal - lotTotal) > 0.01) {
+        if (!confirm(`Location total (${locTotal} bags) does not match Lot total (${lotTotal} bags). Save anyway?`)) {
+          throw new Error('Cancelled — adjust location or lot bag split.');
+        }
+      }
       return lots;
     }
 
     function decodeLotVal(val, qty) {
       const parts = val.split('|');
-      if (parts[0] === 'PCO') {
-        return { type: 'PCO', lotNo: parts[1], qty };
-      }
+      if (parts[0] === 'PCO') return { type: 'PCO', lotNo: parts[1], qty };
       return { type: 'RAW', lotNo: parts[1], dateArrived: parts[2] || '', qty };
     }
 
@@ -1510,15 +1816,15 @@
           action: 'addFlushOut',
           date: document.getElementById('foDate').value,
           pfoLot: document.getElementById('foLotNo').value.trim(),
-          line: document.getElementById('foLine').value.trim(),
+          line: document.getElementById('foLine').value,
           prevWo: document.getElementById('foPrevWo').value.trim(),
           nextWo: document.getElementById('foNextWo').value.trim(),
           lotsUsed,
           powderUsed: document.getElementById('foPowderUsed').value.trim(),
           unitWtUsed: parseFloat(document.getElementById('foUnitWtUsed').value) || 25,
-          dump25: document.getElementById('foDump25').value,
-          bulkBag: document.getElementById('foBulkBag').value,
-          bulkBin: document.getElementById('foBulkBin').value,
+          dump25: document.getElementById('foDump25').value || 0,
+          bulkBag: document.getElementById('foBulkBag').value || 0,
+          bulkBin: document.getElementById('foBulkBin').value || 0,
           foPowderName: document.getElementById('foOutPowder').value.trim(),
           foQty: parseFloat(document.getElementById('foOutQty').value) || 0,
           foUnitWt: parseFloat(document.getElementById('foOutUnitWt').value) || 25,
@@ -1528,12 +1834,7 @@
         };
         await executeOrQueue(payload, 'foSubmitBtn', 'Flush Out ' + payload.pfoLot);
         document.getElementById('foForm').reset();
-        document.getElementById('foDate').value = todayISO();
-        document.getElementById('foUnitWtUsed').value = 25;
-        document.getElementById('foOutUnitWt').value = 25;
-        document.getElementById('foRemarks').value = 'MICRO TEST';
-        document.getElementById('foLotNo').value = appState.nextPfo;
-        toggleSecondLot('fo', false);
+        resetFormDefaults('fo');
         renderAllBubbles();
       } catch (err) {
         showToast(err.message, 'err');
@@ -1548,15 +1849,15 @@
           action: 'addChangeOver',
           date: document.getElementById('coDate').value,
           pcoLot: document.getElementById('coLotNo').value.trim(),
-          line: document.getElementById('coLine').value.trim(),
+          line: document.getElementById('coLine').value,
           fromWo: document.getElementById('coFromWo').value.trim(),
           toWo: document.getElementById('coToWo').value.trim(),
           lotsUsed,
           powderUsed: document.getElementById('coPowderUsed').value.trim(),
           unitWtUsed: parseFloat(document.getElementById('coUnitWtUsed').value) || 25,
-          dump25: document.getElementById('coDump25').value,
-          bulkBag: document.getElementById('coBulkBag').value,
-          bulkBin: document.getElementById('coBulkBin').value,
+          dump25: document.getElementById('coDump25').value || 0,
+          bulkBag: document.getElementById('coBulkBag').value || 0,
+          bulkBin: document.getElementById('coBulkBin').value || 0,
           coPowderName: document.getElementById('coOutPowder').value.trim(),
           coQty: parseFloat(document.getElementById('coOutQty').value) || 0,
           coUnitWt: parseFloat(document.getElementById('coOutUnitWt').value) || 25,
@@ -1565,12 +1866,7 @@
         };
         await executeOrQueue(payload, 'coSubmitBtn', 'Change Over ' + payload.pcoLot);
         document.getElementById('coForm').reset();
-        document.getElementById('coDate').value = todayISO();
-        document.getElementById('coUnitWtUsed').value = 25;
-        document.getElementById('coOutUnitWt').value = 25;
-        document.getElementById('coRemarks').value = 'Can be used for next flush out';
-        document.getElementById('coLotNo').value = appState.nextPco;
-        toggleSecondLot('co', false);
+        resetFormDefaults('co');
         renderAllBubbles();
       } catch (err) {
         showToast(err.message, 'err');
@@ -1585,6 +1881,7 @@
           dateArrived: document.getElementById('siDate').value,
           lotNo: document.getElementById('siLotNo').value.trim(),
           description: document.getElementById('siDesc').value.trim(),
+          shortcut: document.getElementById('siShortcut').value.trim(),
           stockIn: parseFloat(document.getElementById('siQty').value) || 0,
           unitWt: parseFloat(document.getElementById('siWt').value) || 25
         };
@@ -1598,11 +1895,9 @@
     }
 
     async function executeOrQueue(payload, btnId, label) {
-      const btn = document.getElementById(btnId);
-      const origText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-
+      const btn = btnId ? document.getElementById(btnId) : null;
+      const orig = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
       try {
         if (!navigator.onLine || !getApiUrl()) {
           enqueueOffline(payload, label);
@@ -1610,14 +1905,12 @@
           return;
         }
         await postToSheet(payload);
-        showToast('Saved to Google Sheet: ' + label, 'success');
+        showToast('Saved: ' + label, 'success');
       } catch (err) {
-        // Network failure -> queue automatically so data is never lost
         enqueueOffline(payload, label);
-        showToast('Connection failed — saved to Offline Queue.', 'warn');
+        showToast('Connection failed — queued offline.', 'warn');
       } finally {
-        btn.disabled = false;
-        btn.textContent = origText;
+        if (btn) { btn.disabled = false; btn.textContent = orig; }
       }
     }
 
@@ -1634,33 +1927,19 @@
     }
 
     async function syncQueue() {
-      if (!offlineQueue.length) {
-        showToast('Offline queue is empty.', 'success');
-        return;
-      }
-      if (!navigator.onLine || !getApiUrl()) {
-        showToast('Connect to internet & Apps Script URL to sync.', 'warn');
-        return;
-      }
+      if (!offlineQueue.length) { showToast('Offline queue is empty.', 'success'); return; }
+      if (!navigator.onLine || !getApiUrl()) { showToast('Connect to internet & Apps Script URL first.', 'warn'); return; }
       let synced = 0;
       const remaining = [];
       for (const item of offlineQueue) {
-        try {
-          await postToSheet(item.payload);
-          synced++;
-        } catch (err) {
-          remaining.push(item);
-        }
+        try { await postToSheet(item.payload); synced++; }
+        catch { remaining.push(item); }
       }
       offlineQueue = remaining;
       localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(offlineQueue));
       renderQueueUI();
       renderDashboard();
-      if (remaining.length === 0) {
-        showToast('Synced all ' + synced + ' queued entries!', 'success');
-      } else {
-        showToast('Synced ' + synced + ', ' + remaining.length + ' still pending.', 'warn');
-      }
+      showToast(remaining.length ? `Synced ${synced}, ${remaining.length} pending.` : `Synced all ${synced} entries!`, remaining.length ? 'warn' : 'success');
     }
 
     function removeQueueItem(id) {
@@ -1676,37 +1955,76 @@
       document.getElementById('segQueueNum').textContent = n;
       document.getElementById('kpiQueue').textContent = n;
       document.getElementById('queuePill').classList.toggle('show', n > 0);
-
       const el = document.getElementById('queueListContainer');
-      if (!n) {
-        el.innerHTML = '<div class="empty-state">No pending offline entries. All synced!</div>';
-        return;
-      }
-      el.innerHTML = offlineQueue.map(q => `
+      el.innerHTML = n ? offlineQueue.map(q => `
         <div class="log-card is-yellow">
           <div class="log-top">
             <span>${esc(q.label)}</span>
             <button class="link-btn danger" onclick="removeQueueItem('${escAttr(q.id)}')">Delete</button>
           </div>
-          <div class="log-muted">Queued at ${esc(q.queuedAt)} · Action: ${esc(q.payload.action)}</div>
+          <div class="log-muted">Queued at ${esc(q.queuedAt)} · ${esc(q.payload.action)}</div>
         </div>
-      `).join('');
+      `).join('') : '<div class="empty-state">No pending offline entries. All synced!</div>';
     }
 
-    /* ==================== RECORDS ==================== */
+    /* ==================== EDIT & DELETE RAW LOTS ==================== */
+    function openEditRawModal(headerRow) {
+      const lot = (appState.allRawLots || []).find(r => r.headerRow === headerRow);
+      if (!lot) return;
+      document.getElementById('erHeaderRow').value = lot.headerRow;
+      document.getElementById('erDate').value = lot.dateIso || todayISO();
+      document.getElementById('erLotNo').value = lot.lotNo;
+      document.getElementById('erDesc').value = lot.description;
+      document.getElementById('erShortcut').value = lot.shortcut || '';
+      document.getElementById('erInitStock').value = lot.initialStock || lot.balance;
+      document.getElementById('erWt').value = lot.unitWt || 25;
+      buildBubbles('erShortcutBubbles', config.rawShortcuts, 'erShortcut', true);
+      document.getElementById('editRawModal').classList.add('open');
+    }
+
+    async function submitEditRawLot(e) {
+      e.preventDefault();
+      const payload = {
+        action: 'editRawLot',
+        headerRow: parseInt(document.getElementById('erHeaderRow').value, 10),
+        dateArrived: document.getElementById('erDate').value,
+        lotNo: document.getElementById('erLotNo').value.trim(),
+        description: document.getElementById('erDesc').value.trim(),
+        shortcut: document.getElementById('erShortcut').value.trim(),
+        initialStock: parseFloat(document.getElementById('erInitStock').value) || 0,
+        unitWt: parseFloat(document.getElementById('erWt').value) || 25
+      };
+      try {
+        document.getElementById('erSubmitBtn').disabled = true;
+        await postToSheet(payload);
+        closeModal('editRawModal');
+        showToast('Raw lot updated!', 'success');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        document.getElementById('erSubmitBtn').disabled = false;
+      }
+    }
+
+    async function deleteRawLot(headerRow, lotNo) {
+      if (!confirm(`Delete raw lot "${lotNo}" from Inventory? (Only allowed if it has 0 deductions.)`)) return;
+      try {
+        await postToSheet({ action: 'deleteRawLot', headerRow });
+        showToast('Deleted raw lot ' + lotNo, 'success');
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    /* ==================== RECORDS + EDIT / DELETE PFO & PCO ==================== */
     function renderRecords() {
       const type = document.getElementById('recTypeFilter').value;
       const q = (document.getElementById('recSearch').value || '').trim().toLowerCase();
       const el = document.getElementById('recordsContainer');
 
       if (type === 'FO') {
-        const list = (appState.foRecords || []).filter(r =>
-          !q || JSON.stringify(r).toLowerCase().includes(q)
-        );
-        if (!list.length) {
-          el.innerHTML = '<div class="empty-state">No Flush-Out records found.</div>';
-          return;
-        }
+        const list = (appState.foRecords || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q)).slice(0, 60);
+        if (!list.length) { el.innerHTML = '<div class="empty-state">No Flush-Out records found.</div>'; return; }
         el.innerHTML = list.map(r => `
           <div class="log-card">
             <div class="log-top">
@@ -1715,16 +2033,16 @@
             </div>
             <div class="log-line">Used: <b>${esc(r.lotUsed)}</b> (${esc(r.powderUsed)}) · WO: ${esc(r.prevWo)} → ${esc(r.nextWo)}</div>
             <div class="log-muted">${esc(r.date)} · Sup: ${esc(r.supervisor)} · QC: ${esc(r.qc)} · ${esc(r.remarks)}</div>
+            <div class="log-actions">
+              <button class="mini-btn ghost" onclick="openEditRecModal('FO', '${escAttr(r.pfoLot)}')">✏️ Edit</button>
+              <button class="mini-btn ghost" onclick="jumpToTrace('${escAttr(r.pfoLot)}')">🔍 Trace</button>
+              <button class="mini-btn danger" onclick="deleteRecord('FO', '${escAttr(r.pfoLot)}', ${r.row})">🗑️ Delete &amp; Restore</button>
+            </div>
           </div>
         `).join('');
       } else {
-        const list = (appState.coRecords || []).filter(r =>
-          !q || JSON.stringify(r).toLowerCase().includes(q)
-        );
-        if (!list.length) {
-          el.innerHTML = '<div class="empty-state">No Change-Over records found.</div>';
-          return;
-        }
+        const list = (appState.coRecords || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q)).slice(0, 60);
+        if (!list.length) { el.innerHTML = '<div class="empty-state">No Change-Over records found.</div>'; return; }
         el.innerHTML = list.map(r => `
           <div class="log-card ${r.qtyLeft > 0 ? 'is-yellow' : ''}">
             <div class="log-top">
@@ -1733,9 +2051,284 @@
             </div>
             <div class="log-line">Raw: <b>${esc(r.lotUsed)}</b> (${esc(r.powderUsed)}) · WO: ${esc(r.fromWo)} → ${esc(r.toWo)}</div>
             <div class="log-muted">${esc(r.date)} · ${esc(r.line)} · Sup: ${esc(r.supervisor)}${r.usageRemarks ? ' · ' + esc(r.usageRemarks) : ''}</div>
+            <div class="log-actions">
+              <button class="mini-btn ghost" onclick="openEditRecModal('CO', '${escAttr(r.pcoLot)}')">✏️ Edit</button>
+              <button class="mini-btn ghost" onclick="jumpToTrace('${escAttr(r.pcoLot)}')">🔍 Trace</button>
+              <button class="mini-btn danger" onclick="deleteRecord('CO', '${escAttr(r.pcoLot)}', ${r.row})">🗑️ Delete &amp; Restore</button>
+            </div>
           </div>
         `).join('');
       }
+    }
+
+    function openEditRecModal(type, lotId) {
+      const rec = type === 'FO'
+        ? (appState.foRecords || []).find(r => r.pfoLot === lotId)
+        : (appState.coRecords || []).find(r => r.pcoLot === lotId);
+      if (!rec) return;
+
+      document.getElementById('editRecTitle').textContent = `✏️ Edit ${type === 'FO' ? 'Flush Out' : 'Change Over'} (${lotId})`;
+      document.getElementById('edType').value = type;
+      document.getElementById('edRow').value = rec.row;
+      document.getElementById('edOrigLot').value = lotId;
+      document.getElementById('edDate').value = rec.dateIso || todayISO();
+      document.getElementById('edLotNo').value = lotId;
+      document.getElementById('edLine').value = rec.line || 'Line 1';
+      document.getElementById('edWo1Label').textContent = type === 'FO' ? 'Previous WO' : 'From WO No.';
+      document.getElementById('edWo2Label').textContent = type === 'FO' ? 'Next WO' : 'To WO No.';
+      document.getElementById('edWo1').value = type === 'FO' ? rec.prevWo : rec.fromWo;
+      document.getElementById('edWo2').value = type === 'FO' ? rec.nextWo : rec.toWo;
+      document.getElementById('edDump25').value = rec.dump25 || '';
+      document.getElementById('edBulkBag').value = rec.bulkBag || '';
+      document.getElementById('edBulkBin').value = rec.bulkBin || '';
+      document.getElementById('edCurrentLotUsed').textContent = rec.lotUsed;
+      document.getElementById('edPowderUsed').value = rec.powderUsed;
+      document.getElementById('edUnitWtUsed').value = rec.unitWtUsed || 25;
+      document.getElementById('edOutPowder').value = type === 'FO' ? rec.foPowderName : rec.powderName;
+      document.getElementById('edOutQty').value = rec.qtyProd;
+      document.getElementById('edOutUnitWt').value = rec.unitWt || 25;
+      document.getElementById('edSup').value = rec.supervisor;
+      document.getElementById('edQc').value = rec.qc || '';
+      document.getElementById('edQcField').style.display = type === 'FO' ? 'block' : 'none';
+      document.getElementById('edRemarks').value = (rec.remarks || '').split('|')[0].trim();
+
+      // Populate optional lot re-assignment dropdowns
+      const srcHtml = (type === 'FO' ? document.getElementById('foLot1Select').innerHTML : document.getElementById('coLot1Select').innerHTML)
+        .replace(/-- Select[^<]*--/, '-- Keep Existing Lots --');
+      document.getElementById('edLot1Select').innerHTML = srcHtml;
+      document.getElementById('edLot2Select').innerHTML = srcHtml.replace('-- Keep Existing Lots --', '-- Optional 2nd Lot --');
+      document.getElementById('edLot1Qty').value = '';
+      document.getElementById('edLot2Qty').value = '';
+
+      buildLineOnlyBubbles('edLineBubbles', 'edLine');
+      buildBubbles('edSupBubbles', config.supervisors, 'edSup', false);
+      buildBubbles('edQcBubbles', config.qcList, 'edQc', true);
+      buildSuffixBubbles('edSuffixBubbles', 'edPowderUsed', 'edOutPowder');
+      document.getElementById('editRecModal').classList.add('open');
+    }
+
+    async function submitEditRecord(e) {
+      e.preventDefault();
+      const type = document.getElementById('edType').value;
+      const lotsUsed = [];
+      const s1 = document.getElementById('edLot1Select').value;
+      const q1 = parseFloat(document.getElementById('edLot1Qty').value) || 0;
+      if (s1 && q1 > 0) lotsUsed.push(decodeLotVal(s1, q1));
+      const s2 = document.getElementById('edLot2Select').value;
+      const q2 = parseFloat(document.getElementById('edLot2Qty').value) || 0;
+      if (s2 && q2 > 0) lotsUsed.push(decodeLotVal(s2, q2));
+
+      const base = {
+        row: parseInt(document.getElementById('edRow').value, 10),
+        date: document.getElementById('edDate').value,
+        line: document.getElementById('edLine').value,
+        dump25: document.getElementById('edDump25').value || 0,
+        bulkBag: document.getElementById('edBulkBag').value || 0,
+        bulkBin: document.getElementById('edBulkBin').value || 0,
+        powderUsed: document.getElementById('edPowderUsed').value.trim(),
+        unitWtUsed: parseFloat(document.getElementById('edUnitWtUsed').value) || 25,
+        supervisor: document.getElementById('edSup').value.trim(),
+        remarks: document.getElementById('edRemarks').value.trim(),
+        lotsUsed: lotsUsed.length ? lotsUsed : null
+      };
+
+      const payload = type === 'FO'
+        ? Object.assign(base, {
+            action: 'editFlushOut',
+            originalPfoLot: document.getElementById('edOrigLot').value,
+            pfoLot: document.getElementById('edLotNo').value.trim(),
+            prevWo: document.getElementById('edWo1').value.trim(),
+            nextWo: document.getElementById('edWo2').value.trim(),
+            foPowderName: document.getElementById('edOutPowder').value.trim(),
+            foQty: parseFloat(document.getElementById('edOutQty').value) || 0,
+            foUnitWt: parseFloat(document.getElementById('edOutUnitWt').value) || 25,
+            qc: document.getElementById('edQc').value.trim()
+          })
+        : Object.assign(base, {
+            action: 'editChangeOver',
+            originalPcoLot: document.getElementById('edOrigLot').value,
+            pcoLot: document.getElementById('edLotNo').value.trim(),
+            fromWo: document.getElementById('edWo1').value.trim(),
+            toWo: document.getElementById('edWo2').value.trim(),
+            coPowderName: document.getElementById('edOutPowder').value.trim(),
+            coQty: parseFloat(document.getElementById('edOutQty').value) || 0,
+            coUnitWt: parseFloat(document.getElementById('edOutUnitWt').value) || 25
+          });
+
+      try {
+        document.getElementById('edSubmitBtn').disabled = true;
+        await postToSheet(payload);
+        closeModal('editRecModal');
+        showToast('Record updated & stock recalculated!', 'success');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        document.getElementById('edSubmitBtn').disabled = false;
+      }
+    }
+
+    async function deleteRecord(type, lotId, row) {
+      const msg = type === 'FO'
+        ? `Delete ${lotId}? This will automatically restore deducted bags to Raw/PCO stock and turn PCO yellow again if Qty Left > 0.`
+        : `Delete ${lotId}? This will automatically restore deducted bags to Raw stock.`;
+      if (!confirm(msg)) return;
+      try {
+        const payload = type === 'FO'
+          ? { action: 'deleteFlushOut', pfoLot: lotId, row }
+          : { action: 'deleteChangeOver', pcoLot: lotId, row };
+        await postToSheet(payload);
+        showToast(`Deleted ${lotId} & restored stock!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+
+    /* ==================== TRACEABILITY EXPLORER ==================== */
+    function renderTraceQuickChips() {
+      const chips = [
+        ...(appState.activeRawLots || []).slice(0, 2).map(r => r.lotNo),
+        ...(appState.availablePcoLots || []).slice(0, 2).map(p => p.pcoLot),
+        ...(appState.foRecords || []).slice(0, 2).map(f => f.pfoLot)
+      ];
+      document.getElementById('traceQuickChips').innerHTML = chips.map(c =>
+        `<button type="button" class="bubble" onclick="jumpToTrace('${escAttr(c)}')">${esc(c)}</button>`
+      ).join('');
+    }
+
+    function jumpToTrace(query) {
+      switchView('trace');
+      document.getElementById('traceInput').value = query;
+      renderTraceability();
+    }
+
+    function renderTraceability() {
+      const q = (document.getElementById('traceInput').value || '').trim().toUpperCase();
+      const el = document.getElementById('traceResult');
+      if (!q) {
+        el.innerHTML = '<div class="empty-state">Type any Lot ID or Work Order above to trace Raw Lot → PCO → PFO → Work Orders.</div>';
+        return;
+      }
+
+      const rawMatches = (appState.allRawLots || []).filter(r =>
+        r.lotNo.toUpperCase().includes(q) || (r.ledger || []).some(l => l.usedFor.toUpperCase().includes(q))
+      );
+      const coMatches = (appState.coRecords || []).filter(c =>
+        c.pcoLot.toUpperCase().includes(q) || c.lotUsed.toUpperCase().includes(q) ||
+        c.fromWo.toUpperCase().includes(q) || c.toWo.toUpperCase().includes(q) ||
+        c.usageRemarks.toUpperCase().includes(q)
+      );
+      const foMatches = (appState.foRecords || []).filter(f =>
+        f.pfoLot.toUpperCase().includes(q) || f.lotUsed.toUpperCase().includes(q) ||
+        f.prevWo.toUpperCase().includes(q) || f.nextWo.toUpperCase().includes(q)
+      );
+
+      // Expand connected links (if searching a PCO, also find PFOs that consumed it and Raw Lot that fed it)
+      const linkedPcoIds = new Set(coMatches.map(c => c.pcoLot.toUpperCase()));
+      foMatches.forEach(f => {
+        const m = f.lotUsed.match(/PCO-\d+/gi);
+        if (m) m.forEach(id => linkedPcoIds.add(id.toUpperCase()));
+      });
+      const extraCos = (appState.coRecords || []).filter(c => linkedPcoIds.has(c.pcoLot.toUpperCase()) && !coMatches.includes(c));
+      const allCos = [...coMatches, ...extraCos];
+
+      const extraFos = (appState.foRecords || []).filter(f =>
+        !foMatches.includes(f) && [...linkedPcoIds].some(pid => f.lotUsed.toUpperCase().includes(pid))
+      );
+      const allFos = [...foMatches, ...extraFos];
+
+      if (!rawMatches.length && !allCos.length && !allFos.length) {
+        el.innerHTML = `<div class="empty-state">No lineage matches found for "${esc(q)}".</div>`;
+        return;
+      }
+
+      let html = '';
+      if (rawMatches.length) {
+        html += `<div class="trace-stage"><div class="trace-stage-title">1. Raw Powder Lot(s)</div>` +
+          rawMatches.slice(0, 6).map(r => `
+            <div class="trace-node" onclick="jumpToTrace('${escAttr(r.lotNo)}')">
+              <b>${esc(r.lotNo)}</b> (${esc(r.shortcut || 'SWP')}) · Arr: ${esc(r.dateArrived)} · Bal: <b>${r.balance}</b>/${r.initialStock} bags
+            </div>
+          `).join('') + `</div>`;
+      }
+      if (allCos.length) {
+        html += `<div class="trace-stage pco"><div class="trace-stage-title">2. Change Over (PCO)</div>` +
+          allCos.slice(0, 10).map(c => `
+            <div class="trace-node ${c.qtyLeft > 0 ? 'yellow' : ''}" onclick="jumpToTrace('${escAttr(c.pcoLot)}')">
+              <b>${esc(c.pcoLot)}</b> · ${esc(c.powderName)} (${c.qtyProd} bags, Left: <b>${c.qtyLeft}</b>)<br/>
+              <span style="color:var(--muted); font-size:11.5px;">${esc(c.date)} · ${esc(c.line)} · Raw: ${esc(c.lotUsed)} · WO: ${esc(c.fromWo)} → ${esc(c.toWo)}</span>
+            </div>
+          `).join('') + `</div>`;
+      }
+      if (allFos.length) {
+        html += `<div class="trace-stage pfo"><div class="trace-stage-title">3. Flush Out (PFO) &amp; Work Orders</div>` +
+          allFos.slice(0, 12).map(f => `
+            <div class="trace-node" onclick="jumpToTrace('${escAttr(f.pfoLot)}')">
+              <b>${esc(f.pfoLot)}</b> · ${esc(f.foPowderName)} (${f.qtyProd} bags)<br/>
+              <span style="color:var(--muted); font-size:11.5px;">${esc(f.date)} · ${esc(f.line)} · Source: ${esc(f.lotUsed)} · WO: ${esc(f.prevWo)} → ${esc(f.nextWo)}</span>
+            </div>
+          `).join('') + `</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    /* ==================== ANALYTICS & CSV EXPORT ==================== */
+    function renderAnalytics() {
+      const fos = appState.foRecords || [];
+      const cos = appState.coRecords || [];
+      const l1Fo = fos.filter(r => r.line === 'Line 1').length;
+      const l2Fo = fos.filter(r => r.line === 'Line 2').length;
+      const l1Co = cos.filter(r => r.line === 'Line 1').length;
+      const l2Co = cos.filter(r => r.line === 'Line 2').length;
+      const maxLine = Math.max(l1Fo + l1Co, l2Fo + l2Co, 1);
+
+      document.getElementById('lineAnalyticsBox').innerHTML = `
+        <div class="bar-row">
+          <div class="bar-head"><span>Line 1</span><span>${l1Co} PCO · ${l1Fo} PFO (${l1Co + l1Fo} total)</span></div>
+          <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(((l1Co + l1Fo) / maxLine) * 100)}%; background:var(--teal);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Line 2</span><span>${l2Co} PCO · ${l2Fo} PFO (${l2Co + l2Fo} total)</span></div>
+          <div class="bar-bg"><div class="bar-fg" style="width:${Math.round(((l2Co + l2Fo) / maxLine) * 100)}%; background:var(--blue);"></div></div>
+        </div>
+      `;
+
+      // Group by YYYY-MM
+      const months = {};
+      fos.forEach(r => { const k = (r.dateIso || '').slice(0, 7); if (k) { months[k] = months[k] || { fo: 0, co: 0 }; months[k].fo++; } });
+      cos.forEach(r => { const k = (r.dateIso || '').slice(0, 7); if (k) { months[k] = months[k] || { fo: 0, co: 0 }; months[k].co++; } });
+      const keys = Object.keys(months).sort().slice(-6).reverse();
+      const maxM = Math.max(...keys.map(k => months[k].fo + months[k].co), 1);
+
+      document.getElementById('monthlyAnalyticsBox').innerHTML = keys.length ? keys.map(k => {
+        const tot = months[k].fo + months[k].co;
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${k}</span><span>${months[k].co} PCO · ${months[k].fo} PFO</span></div>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((tot / maxM) * 100)}%; background:var(--navy);"></div></div>
+          </div>
+        `;
+      }).join('') : '<div class="empty-state">Sync to view monthly stats.</div>';
+    }
+
+    function exportCSV(type) {
+      const rows = type === 'FO' ? (appState.foRecords || []) : (appState.coRecords || []);
+      if (!rows.length) { showToast('No records to export.', 'warn'); return; }
+      const headers = type === 'FO'
+        ? ['SN','Date','Line','PrevWO','NextWO','PowderUsed','LotUsed','Dump25','BulkBag','BulkBin','UnitWt','OutputPowder','OutputQty','Supervisor','QC','PFOLot','Remarks']
+        : ['SN','Date','Line','PowderUsed','LotUsed','Dump25','BulkBag','BulkBin','UnitWt','FromWO','ToWO','OutputPowder','OutputQty','Supervisor','PCOLot','QtyLeft','UsageRemarks'];
+
+      const csv = [headers.join(',')].concat(rows.map(r => {
+        const vals = type === 'FO'
+          ? [r.sn, r.date, r.line, r.prevWo, r.nextWo, r.powderUsed, r.lotUsed, r.dump25, r.bulkBag, r.bulkBin, r.unitWtUsed, r.foPowderName, r.qtyProd, r.supervisor, r.qc, r.pfoLot, r.remarks]
+          : [r.sn, r.date, r.line, r.powderUsed, r.lotUsed, r.dump25, r.bulkBag, r.bulkBin, r.unitWtUsed, r.fromWo, r.toWo, r.powderName, r.qtyProd, r.supervisor, r.pcoLot, r.qtyLeft, r.usageRemarks];
+        return vals.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',');
+      })).join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Pioneer_${type}_2026_${todayISO()}.csv`;
+      a.click();
     }
 
     /* ==================== SETTINGS MODAL ==================== */
@@ -1743,29 +2336,27 @@
 
     function openSettings() {
       document.getElementById('cfgApiUrl').value = getApiUrl();
-      draftConfig = structuredClone(bubbleConfig);
+      document.getElementById('cfgWoPrefix').value = config.woPrefix || 'PRD26-';
+      document.getElementById('cfgLowStock').value = config.lowStockThreshold || 20;
+      document.getElementById('cfgAgingDays').value = config.pcoAgingDays || 14;
+      draftConfig = structuredClone(config);
       renderSettingsChips();
       document.getElementById('settingsModal').classList.add('open');
     }
 
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
+    function closeSettings() { closeModal('settingsModal'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function renderSettingsChips() {
       renderChipList('editSupervisors', 'supervisors');
       renderChipList('editQcList', 'qcList');
-      renderChipList('editLines', 'lines');
-      renderChipList('editPowders', 'powders');
+      renderChipList('editRawShortcuts', 'rawShortcuts');
+      renderChipList('editOutputSuffixes', 'outputSuffixes');
     }
 
     function renderChipList(elId, key) {
-      const el = document.getElementById(elId);
-      el.innerHTML = (draftConfig[key] || []).map((val, idx) => `
-        <span class="edit-chip">
-          ${esc(val)}
-          <button type="button" onclick="removeBubbleItem('${key}', ${idx})">×</button>
-        </span>
+      document.getElementById(elId).innerHTML = (draftConfig[key] || []).map((val, idx) => `
+        <span class="edit-chip">${esc(val)} <button type="button" onclick="removeBubbleItem('${key}', ${idx})">×</button></span>
       `).join('');
     }
 
@@ -1788,15 +2379,21 @@
     async function saveSettings() {
       const url = document.getElementById('cfgApiUrl').value.trim();
       localStorage.setItem(STORAGE_KEYS.API_URL, url);
-      bubbleConfig = structuredClone(draftConfig);
-      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(bubbleConfig));
+
+      draftConfig.woPrefix = document.getElementById('cfgWoPrefix').value.trim() || 'PRD26-';
+      draftConfig.lowStockThreshold = parseInt(document.getElementById('cfgLowStock').value, 10) || 20;
+      draftConfig.pcoAgingDays = parseInt(document.getElementById('cfgAgingDays').value, 10) || 14;
+
+      config = structuredClone(draftConfig);
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
       renderAllBubbles();
+      renderDashboard();
       updateNetworkStatus();
       closeSettings();
 
       if (url && navigator.onLine) {
         try {
-          await postToSheet({ action: 'saveConfig', config: bubbleConfig });
+          await postToSheet({ action: 'saveConfig', config });
           showToast('Settings & bubbles synced to all users!', 'success');
         } catch (err) {
           showToast('Saved locally. Sync error: ' + err.message, 'warn');
@@ -1813,7 +2410,7 @@
       t.textContent = msg;
       t.className = 'toast show ' + (type || '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3300);
     }
 
     function esc(s) {
@@ -1821,9 +2418,7 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-    function escAttr(s) {
-      return esc(s).replace(/'/g, '&#39;');
-    }
+    function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
   </script>
 </body>
 </html>

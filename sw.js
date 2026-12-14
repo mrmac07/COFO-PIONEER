@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pioneer-cofo-v1';
+const CACHE_NAME = 'pioneer-cofo-v2';
 const ASSETS = [
   './',
   './index.html',

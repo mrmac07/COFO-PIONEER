@@ -1,15 +1,14 @@
 /**
- * Pioneer Change Over, Flush Out & Powder Inventory 2026
- * Google Apps Script Backend API (Multi-User + LockService)
+ * Pioneer Change Over, Flush Out & Powder Inventory 2026 (v2)
+ * Google Apps Script Backend API — Multi-User + LockService + Full Edit/Delete Reversal
  *
  * Setup:
- * 1. Upload your Excel file to Google Drive and open it as a Google Sheet (File -> Save as Google Sheets).
- * 2. In Google Sheets, go to Extensions -> Apps Script.
- * 3. Replace all code in Code.gs with this script and click Save.
- * 4. Click Deploy -> New deployment -> Web app.
+ * 1. Save your Excel file as a Google Sheet in Drive (File -> Save as Google Sheets).
+ * 2. Extensions -> Apps Script -> paste this entire Code.gs -> Save.
+ * 3. Deploy -> New deployment (or Manage deployments -> Edit -> New version) -> Web app:
  *    - Execute as: Me
  *    - Who has access: Anyone
- * 5. Authorize when prompted, then copy the Web App URL into the app's Settings (gear icon).
+ * 4. Copy Web App URL into the app Settings (gear icon).
  */
 
 const SHEET_INV = 'CO FO INVENTORY 2026';
@@ -18,10 +17,13 @@ const SHEET_CO  = 'CHANGEOER 2026';
 const YELLOW_BG = '#FFF176';
 
 const DEFAULT_CONFIG = {
+  woPrefix: 'PRD26-',
+  lowStockThreshold: 20,
+  pcoAgingDays: 14,
   supervisors: ['ANSON', 'BALAJI', 'CHI HUI', 'THALAPATHY', 'GIRI', 'PRABU'],
   qcList: ['MOHAN', 'KISHORE', 'KIRTHANA', 'VIDHYA', 'HANA', 'MANI'],
-  lines: ['Line 1', 'Line 2'],
-  powders: ['SWP', 'DWP', 'SWP+SMP', 'SWP+WPC', 'SWP+SF', 'SWP+MPF', 'SMP+DWP', 'DWP+WPC', 'DWP+SF']
+  rawShortcuts: ['SWP', 'DWP', 'SMP', 'WP'],
+  outputSuffixes: ['+SMP', '+WPC', '+SF', '+MPF', '+WPC 34', '+WPC 35', '+NP']
 };
 
 function doGet(e) {
@@ -36,17 +38,29 @@ function doGet(e) {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
+    lock.waitLock(25000);
     const body = JSON.parse(e.postData.contents);
     const action = body.action;
     let result = {};
 
     if (action === 'stockIn') {
       result = handleStockIn_(body);
+    } else if (action === 'editRawLot') {
+      result = handleEditRawLot_(body);
+    } else if (action === 'deleteRawLot') {
+      result = handleDeleteRawLot_(body);
     } else if (action === 'addChangeOver') {
       result = handleAddChangeOver_(body);
+    } else if (action === 'editChangeOver') {
+      result = handleEditChangeOver_(body);
+    } else if (action === 'deleteChangeOver') {
+      result = handleDeleteChangeOver_(body);
     } else if (action === 'addFlushOut') {
       result = handleAddFlushOut_(body);
+    } else if (action === 'editFlushOut') {
+      result = handleEditFlushOut_(body);
+    } else if (action === 'deleteFlushOut') {
+      result = handleDeleteFlushOut_(body);
     } else if (action === 'saveConfig') {
       result = handleSaveConfig_(body.config);
     } else {
@@ -67,6 +81,43 @@ function jsonResponse_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ==================== PROPERTIES HELPERS ==================== */
+
+function getLotShortcuts_() {
+  try {
+    const raw = PropertiesService.getScriptProperties().getProperty('LOT_SHORTCUTS');
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLotShortcut_(lotNo, dateArrived, shortcut) {
+  if (!lotNo) return;
+  const map = getLotShortcuts_();
+  const key = String(lotNo).trim().toUpperCase() + '|' + String(dateArrived || '').trim();
+  const clean = String(shortcut || '').trim().toUpperCase();
+  if (clean) {
+    map[key] = clean;
+    map[String(lotNo).trim().toUpperCase()] = clean;
+  } else {
+    delete map[key];
+  }
+  PropertiesService.getScriptProperties().setProperty('LOT_SHORTCUTS', JSON.stringify(map));
+}
+
+function resolveShortcut_(lotNo, dateArrived, desc, map) {
+  const ln = String(lotNo || '').trim().toUpperCase();
+  const key = ln + '|' + String(dateArrived || '').trim();
+  if (map[key]) return map[key];
+  if (map[ln]) return map[ln];
+  const d = String(desc || '').toUpperCase();
+  if (d.indexOf('SWEET WHEY') !== -1) return 'SWP';
+  if (d.indexOf('DEMINERALIZED') !== -1 || d.indexOf('DEPROTEINIZED') !== -1) return 'DWP';
+  if (d.indexOf('SKIM') !== -1) return 'SMP';
+  return 'SWP';
+}
+
 /* ==================== READ FULL STATE ==================== */
 
 function getFullState_() {
@@ -76,11 +127,13 @@ function getFullState_() {
   const coSheet  = ss.getSheetByName(SHEET_CO);
 
   if (!invSheet || !foSheet || !coSheet) {
-    throw new Error('Missing required sheets. Expected: ' + [SHEET_INV, SHEET_FO, SHEET_CO].join(', '));
+    throw new Error('Missing required sheets: ' + [SHEET_INV, SHEET_FO, SHEET_CO].join(', '));
   }
 
-  const rawBlocks = parseInventoryBlocks_(invSheet);
-  const activeRawLots = rawBlocks.filter(b => b.balance > 0);
+  const shortcutMap = getLotShortcuts_();
+  const rawBlocks = parseInventoryBlocks_(invSheet, shortcutMap);
+  const activeRawLots = rawBlocks.filter(b => b.balance > 0).reverse();
+  const allRawLots = rawBlocks.slice().reverse();
 
   const coData = parseChangeOverSheet_(coSheet);
   const foData = parseFlushOutSheet_(foSheet);
@@ -94,10 +147,10 @@ function getFullState_() {
 
   return {
     activeRawLots: activeRawLots,
-    allRawLotsRecent: rawBlocks.slice(-15).reverse(),
+    allRawLots: allRawLots,
     availablePcoLots: coData.availablePcoLots,
-    coRecords: coData.recentRecords,
-    foRecords: foData.recentRecords,
+    coRecords: coData.allRecords,
+    foRecords: foData.allRecords,
     nextPfo: 'PFO-' + (foData.maxPfoNum + 1),
     nextPco: 'PCO-' + (coData.maxPcoNum + 1),
     nextFoSn: foData.maxSn + 1,
@@ -107,7 +160,7 @@ function getFullState_() {
   };
 }
 
-function parseInventoryBlocks_(sheet) {
+function parseInventoryBlocks_(sheet, shortcutMap) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
   const values = sheet.getRange(1, 1, lastRow, 9).getValues();
@@ -120,9 +173,12 @@ function parseInventoryBlocks_(sheet) {
     const colA = row[0];
     const colB = String(row[1] || '').trim();
     const colC = String(row[2] || '').trim();
+    const colD = row[3];
     const colE = row[4];
     const colF = row[5];
     const colG = row[6];
+    const colH = row[7];
+    const colI = String(row[8] || '').trim();
 
     const isHeader = String(colA || '').trim().toLowerCase().indexOf('date arrived') === 0;
     if (isHeader) {
@@ -138,23 +194,40 @@ function parseInventoryBlocks_(sheet) {
 
     if (colA !== '' && colA !== null && colC !== '') {
       const dateStr = formatDateDMY_(colA);
+      const dateIso = formatDateISO_(colA);
       const bal = parseNum_(colG);
+      const stockInNum = parseNum_(colD);
+      const initialStock = stockInNum > 0 ? stockInNum : bal;
       const unitWt = parseNum_(colE) || 25;
       current = {
         blockKey: colC + '|' + dateStr + '|' + r,
         headerRow: r,
+        titleRow: (i > 0 && String(values[i - 1][0] || '').trim().toLowerCase().indexOf('date arrived') === 0) ? (r - 1) : r,
         lastRow: r,
         dateArrived: dateStr,
+        dateIso: dateIso,
         description: colB,
         lotNo: colC,
+        shortcut: resolveShortcut_(colC, dateStr, colB, shortcutMap || {}),
+        initialStock: initialStock,
         unitWt: unitWt,
-        balance: bal
+        balance: bal,
+        ledger: []
       };
       blocks.push(current);
     } else if (current && (colF !== '' || colG !== '')) {
       current.lastRow = r;
-      if (colG !== '' && colG !== null && !isNaN(Number(colG))) {
-        current.balance = Number(colG);
+      const issueOut = parseNum_(colF);
+      const newBal = (colG !== '' && colG !== null && !isNaN(Number(colG))) ? Number(colG) : current.balance;
+      current.balance = newBal;
+      if (issueOut > 0 || colI) {
+        current.ledger.push({
+          row: r,
+          issueOut: issueOut,
+          balance: newBal,
+          dateUsed: formatDateDMY_(colH),
+          usedFor: colI
+        });
       }
     }
   }
@@ -169,7 +242,7 @@ function parseChangeOverSheet_(sheet) {
   let maxPcoNum = 1500;
 
   if (lastRow < 5) {
-    return { availablePcoLots, recentRecords: [], maxSn: 0, maxPcoNum };
+    return { availablePcoLots: [], allRecords: [], maxSn: 0, maxPcoNum };
   }
 
   const values = sheet.getRange(5, 1, lastRow - 4, 19).getValues();
@@ -193,9 +266,14 @@ function parseChangeOverSheet_(sheet) {
       row: r,
       sn: sn,
       date: formatDateDMY_(row[1]),
-      line: String(row[2] || '').trim(),
+      dateIso: formatDateISO_(row[1]),
+      line: normalizeLine_(row[2]),
       powderUsed: String(row[3] || '').trim(),
       lotUsed: String(row[4] || '').trim(),
+      dump25: parseNum_(row[5]),
+      bulkBag: parseNum_(row[6]),
+      bulkBin: parseNum_(row[7]),
+      unitWtUsed: parseNum_(row[8]) || 25,
       fromWo: String(row[9] || '').trim(),
       toWo: String(row[10] || '').trim(),
       powderName: String(row[11] || '').trim(),
@@ -216,7 +294,7 @@ function parseChangeOverSheet_(sheet) {
 
   return {
     availablePcoLots: availablePcoLots.reverse(),
-    recentRecords: records.slice(-40).reverse(),
+    allRecords: records.reverse(),
     maxSn: maxSn,
     maxPcoNum: maxPcoNum
   };
@@ -229,7 +307,7 @@ function parseFlushOutSheet_(sheet) {
   let maxPfoNum = 2800;
 
   if (lastRow < 5) {
-    return { recentRecords: [], maxSn: 0, maxPfoNum };
+    return { allRecords: [], maxSn: 0, maxPfoNum };
   }
 
   const values = sheet.getRange(5, 1, lastRow - 4, 19).getValues();
@@ -251,10 +329,15 @@ function parseFlushOutSheet_(sheet) {
       row: r,
       sn: sn,
       date: formatDateDMY_(row[1]),
+      dateIso: formatDateISO_(row[1]),
       prevWo: String(row[2] || '').trim(),
       nextWo: String(row[3] || '').trim(),
       powderUsed: String(row[4] || '').trim(),
       lotUsed: String(row[5] || '').trim(),
+      dump25: parseNum_(row[6]),
+      bulkBag: parseNum_(row[7]),
+      bulkBin: parseNum_(row[8]),
+      unitWtUsed: parseNum_(row[9]) || 25,
       foPowderName: String(row[10] || '').trim(),
       qtyProd: parseNum_(row[11]),
       unitWt: parseNum_(row[12]) || 25,
@@ -262,27 +345,29 @@ function parseFlushOutSheet_(sheet) {
       qc: String(row[14] || '').trim(),
       pfoLot: pfoLot,
       remarks: String(row[16] || '').trim(),
-      line: String(row[17] || '').trim(),
+      line: normalizeLine_(row[17]),
       extraRemarks: String(row[18] || '').trim()
     });
   }
 
   return {
-    recentRecords: records.slice(-40).reverse(),
+    allRecords: records.reverse(),
     maxSn: maxSn,
     maxPfoNum: maxPfoNum
   };
 }
 
-/* ==================== WRITE HANDLERS ==================== */
+/* ==================== RAW STOCK IN / EDIT / DELETE ==================== */
 
 function handleStockIn_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const invSheet = ss.getSheetByName(SHEET_INV);
 
   const dateObj = parseISODate_(body.dateArrived);
+  const dateDMY = formatDateDMY_(dateObj);
   const desc = String(body.description || '').trim().toUpperCase();
   const lotNo = String(body.lotNo || '').trim().toUpperCase();
+  const shortcut = String(body.shortcut || '').trim().toUpperCase();
   const stockIn = parseNum_(body.stockIn);
   const unitWt = parseNum_(body.unitWt) || 25;
 
@@ -291,7 +376,7 @@ function handleStockIn_(body) {
   }
 
   const lastRow = findLastNonEmptyRow_(invSheet, 9);
-  const headerRow = lastRow + 2; // leave 1 blank separator row
+  const headerRow = lastRow + 2;
   const dataRow = headerRow + 1;
 
   const headers = [
@@ -305,8 +390,56 @@ function handleStockIn_(body) {
   ]]);
   invSheet.getRange(dataRow, 1).setNumberFormat('dd.MM.yyyy');
 
+  if (shortcut) {
+    saveLotShortcut_(lotNo, dateDMY, shortcut);
+  }
+
   return { lotNo, dataRow };
 }
+
+function handleEditRawLot_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const headerRow = parseInt(body.headerRow, 10);
+  if (!headerRow || headerRow < 2) throw new Error('Invalid raw lot row.');
+
+  const dateObj = parseISODate_(body.dateArrived);
+  const dateDMY = formatDateDMY_(dateObj);
+  const desc = String(body.description || '').trim().toUpperCase();
+  const lotNo = String(body.lotNo || '').trim().toUpperCase();
+  const shortcut = String(body.shortcut || '').trim().toUpperCase();
+  const initialStock = parseNum_(body.initialStock);
+  const unitWt = parseNum_(body.unitWt) || 25;
+
+  invSheet.getRange(headerRow, 1).setValue(dateObj).setNumberFormat('dd.MM.yyyy');
+  invSheet.getRange(headerRow, 2).setValue(desc);
+  invSheet.getRange(headerRow, 3).setValue(lotNo);
+  invSheet.getRange(headerRow, 4).setValue(initialStock);
+  invSheet.getRange(headerRow, 5).setValue(unitWt);
+  invSheet.getRange(headerRow, 7).setValue(initialStock);
+
+  saveLotShortcut_(lotNo, dateDMY, shortcut);
+  return { headerRow, lotNo };
+}
+
+function handleDeleteRawLot_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const headerRow = parseInt(body.headerRow, 10);
+  const blocks = parseInventoryBlocks_(invSheet, {});
+  const target = blocks.find(b => b.headerRow === headerRow);
+  if (!target) throw new Error('Raw lot block not found.');
+  if (target.ledger.length > 0) {
+    throw new Error('Cannot delete raw lot "' + target.lotNo + '" because it has ' + target.ledger.length + ' deduction(s). Delete linked PCO/PFO records first.');
+  }
+
+  const startRow = target.titleRow;
+  const count = target.lastRow - startRow + 1;
+  invSheet.deleteRows(startRow, count);
+  return { deletedLot: target.lotNo };
+}
+
+/* ==================== CHANGE OVER (ADD / EDIT / DELETE) ==================== */
 
 function handleAddChangeOver_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -321,7 +454,6 @@ function handleAddChangeOver_(body) {
 
   if (!lotsUsed.length) throw new Error('At least one raw powder lot is required.');
 
-  // Deduct each raw lot from CO FO INVENTORY 2026
   lotsUsed.forEach(item => {
     deductRawLot_(invSheet, item.lotNo, item.dateArrived, parseNum_(item.qty), dateObj, pcoLot);
   });
@@ -333,7 +465,7 @@ function handleAddChangeOver_(body) {
   const rowValues = [
     sn,
     dateObj,
-    body.line || 'Line 1',
+    normalizeLine_(body.line),
     String(body.powderUsed || '').trim(),
     lotDisplay,
     locVal_(body.dump25),
@@ -348,7 +480,7 @@ function handleAddChangeOver_(body) {
     String(body.supervisor || '').trim().toUpperCase(),
     pcoLot,
     String(body.remarks || 'Can be used for next flush out').trim(),
-    coQty, // Qty left starts equal to produced Qty
+    coQty,
     ''
   ];
 
@@ -356,13 +488,93 @@ function handleAddChangeOver_(body) {
   range.setValues([rowValues]);
   coSheet.getRange(targetRow, 2).setNumberFormat('dd-MMM-yyyy');
 
-  // Highlight new PCO row in yellow while Qty left > 0
   if (coQty > 0) {
     range.setBackground(YELLOW_BG);
   }
-
   return { pcoLot, sn, row: targetRow };
 }
+
+function handleEditChangeOver_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const coSheet  = ss.getSheetByName(SHEET_CO);
+
+  const rowIdx = findRowByLot_(coSheet, 16, body.originalPcoLot, body.row);
+  if (!rowIdx) throw new Error('Change Over record not found: ' + body.originalPcoLot);
+
+  const oldRow = coSheet.getRange(rowIdx, 1, 1, 19).getValues()[0];
+  const oldPcoLot = String(oldRow[15] || '').trim().toUpperCase();
+  const oldQtyProd = parseNum_(oldRow[12]);
+  const oldQtyLeft = parseNum_(oldRow[17]);
+  const consumedAlready = Math.max(0, oldQtyProd - oldQtyLeft);
+
+  const newPcoLot = String(body.pcoLot || oldPcoLot).trim().toUpperCase();
+  const newQtyProd = parseNum_(body.coQty);
+  const newQtyLeft = Math.max(0, newQtyProd - consumedAlready);
+  const dateObj = parseISODate_(body.date);
+
+  let lotDisplay = String(oldRow[4] || '').trim();
+  if (body.lotsUsed && body.lotsUsed.length > 0) {
+    reverseRawDeductionsForEvent_(invSheet, oldPcoLot);
+    body.lotsUsed.forEach(item => {
+      deductRawLot_(invSheet, item.lotNo, item.dateArrived, parseNum_(item.qty), dateObj, newPcoLot);
+    });
+    lotDisplay = formatLotsDisplay_(body.lotsUsed);
+  }
+
+  const updatedRow = [
+    oldRow[0],
+    dateObj,
+    normalizeLine_(body.line),
+    String(body.powderUsed || '').trim(),
+    lotDisplay,
+    locVal_(body.dump25),
+    locVal_(body.bulkBag),
+    locVal_(body.bulkBin),
+    parseNum_(body.unitWtUsed) || 25,
+    String(body.fromWo || '').trim().toUpperCase(),
+    String(body.toWo || '').trim().toUpperCase(),
+    String(body.coPowderName || '').trim(),
+    newQtyProd,
+    parseNum_(body.coUnitWt) || 25,
+    String(body.supervisor || '').trim().toUpperCase(),
+    newPcoLot,
+    String(body.remarks || '').trim(),
+    newQtyLeft,
+    oldRow[18]
+  ];
+
+  const range = coSheet.getRange(rowIdx, 1, 1, 19);
+  range.setValues([updatedRow]);
+  coSheet.getRange(rowIdx, 2).setNumberFormat('dd-MMM-yyyy');
+  range.setBackground(newQtyLeft > 0 ? YELLOW_BG : null);
+
+  return { pcoLot: newPcoLot, row: rowIdx };
+}
+
+function handleDeleteChangeOver_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const coSheet  = ss.getSheetByName(SHEET_CO);
+
+  const rowIdx = findRowByLot_(coSheet, 16, body.pcoLot, body.row);
+  if (!rowIdx) throw new Error('Change Over record not found: ' + body.pcoLot);
+
+  const rowVals = coSheet.getRange(rowIdx, 1, 1, 19).getValues()[0];
+  const pcoLot = String(rowVals[15] || '').trim().toUpperCase();
+  const qtyProd = parseNum_(rowVals[12]);
+  const qtyLeft = parseNum_(rowVals[17]);
+
+  if (qtyLeft < qtyProd) {
+    throw new Error(pcoLot + ' has already been used in a Flush Out (' + (qtyProd - qtyLeft) + ' bags consumed). Delete the linked Flush Out record first.');
+  }
+
+  reverseRawDeductionsForEvent_(invSheet, pcoLot);
+  coSheet.deleteRow(rowIdx);
+  return { deleted: pcoLot };
+}
+
+/* ==================== FLUSH OUT (ADD / EDIT / DELETE) ==================== */
 
 function handleAddFlushOut_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -378,30 +590,15 @@ function handleAddFlushOut_(body) {
 
   if (!lotsUsed.length) throw new Error('At least one powder lot is required.');
 
-  const pcoLeftNotes = [];
-  const pcoDrawnNotes = [];
-
-  lotsUsed.forEach(item => {
-    const qty = parseNum_(item.qty);
-    if (qty <= 0) return;
-
-    if (item.type === 'PCO') {
-      const updated = deductPcoLot_(coSheet, item.lotNo, qty, pfoLot);
-      pcoLeftNotes.push('Left in ' + item.lotNo + ': ' + updated.newLeft + ' bag');
-      pcoDrawnNotes.push(qty + ' bags drawn from ' + item.lotNo);
-    } else {
-      deductRawLot_(invSheet, item.lotNo, item.dateArrived, qty, dateObj, pfoLot);
-    }
-  });
-
+  const applied = applyFlushOutDeductions_(invSheet, coSheet, lotsUsed, dateObj, pfoLot);
   const lotDisplay = formatLotsDisplay_(lotsUsed);
   const targetRow = Math.max(5, findLastNonEmptyRow_(foSheet, 16) + 1);
 
-  let baseRemark = String(body.remarks || 'MICRO TEST').trim();
-  if (pcoLeftNotes.length) {
-    baseRemark = baseRemark + ' | ' + pcoLeftNotes.join(', ');
+  let baseRemark = cleanBaseRemark_(body.remarks || 'MICRO TEST');
+  if (applied.pcoLeftNotes.length) {
+    baseRemark = baseRemark + ' | ' + applied.pcoLeftNotes.join(', ');
   }
-  const extraRemark = pcoDrawnNotes.join(' | ');
+  const extraRemark = applied.pcoDrawnNotes.join(' | ');
 
   const rowValues = [
     sn,
@@ -421,7 +618,7 @@ function handleAddFlushOut_(body) {
     String(body.qc || '').trim().toUpperCase(),
     pfoLot,
     baseRemark,
-    body.line || 'Line 1',
+    normalizeLine_(body.line),
     extraRemark
   ];
 
@@ -431,23 +628,121 @@ function handleAddFlushOut_(body) {
   return { pfoLot, sn, row: targetRow };
 }
 
+function handleEditFlushOut_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const foSheet  = ss.getSheetByName(SHEET_FO);
+  const coSheet  = ss.getSheetByName(SHEET_CO);
+
+  const rowIdx = findRowByLot_(foSheet, 16, body.originalPfoLot, body.row);
+  if (!rowIdx) throw new Error('Flush Out record not found: ' + body.originalPfoLot);
+
+  const oldRow = foSheet.getRange(rowIdx, 1, 1, 19).getValues()[0];
+  const oldPfoLot = String(oldRow[15] || '').trim().toUpperCase();
+  const newPfoLot = String(body.pfoLot || oldPfoLot).trim().toUpperCase();
+  const dateObj = parseISODate_(body.date);
+
+  let lotDisplay = String(oldRow[5] || '').trim();
+  let baseRemark = cleanBaseRemark_(body.remarks || 'MICRO TEST');
+  let extraRemark = String(oldRow[18] || '').trim();
+
+  if (body.lotsUsed && body.lotsUsed.length > 0) {
+    reverseRawDeductionsForEvent_(invSheet, oldPfoLot);
+    reversePcoDeductionsForPfo_(coSheet, oldPfoLot);
+
+    const applied = applyFlushOutDeductions_(invSheet, coSheet, body.lotsUsed, dateObj, newPfoLot);
+    lotDisplay = formatLotsDisplay_(body.lotsUsed);
+    if (applied.pcoLeftNotes.length) {
+      baseRemark = baseRemark + ' | ' + applied.pcoLeftNotes.join(', ');
+    }
+    extraRemark = applied.pcoDrawnNotes.join(' | ');
+  }
+
+  const updatedRow = [
+    oldRow[0],
+    dateObj,
+    String(body.prevWo || '').trim().toUpperCase(),
+    String(body.nextWo || '').trim().toUpperCase(),
+    String(body.powderUsed || '').trim(),
+    lotDisplay,
+    locVal_(body.dump25),
+    locVal_(body.bulkBag),
+    locVal_(body.bulkBin),
+    parseNum_(body.unitWtUsed) || 25,
+    String(body.foPowderName || '').trim(),
+    parseNum_(body.foQty),
+    parseNum_(body.foUnitWt) || 25,
+    String(body.supervisor || '').trim().toUpperCase(),
+    String(body.qc || '').trim().toUpperCase(),
+    newPfoLot,
+    baseRemark,
+    normalizeLine_(body.line),
+    extraRemark
+  ];
+
+  foSheet.getRange(rowIdx, 1, 1, 19).setValues([updatedRow]);
+  foSheet.getRange(rowIdx, 2).setNumberFormat('dd-MMM-yyyy');
+
+  return { pfoLot: newPfoLot, row: rowIdx };
+}
+
+function handleDeleteFlushOut_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName(SHEET_INV);
+  const foSheet  = ss.getSheetByName(SHEET_FO);
+  const coSheet  = ss.getSheetByName(SHEET_CO);
+
+  const rowIdx = findRowByLot_(foSheet, 16, body.pfoLot, body.row);
+  if (!rowIdx) throw new Error('Flush Out record not found: ' + body.pfoLot);
+
+  const pfoLot = String(foSheet.getRange(rowIdx, 16).getValue() || '').trim().toUpperCase();
+
+  reverseRawDeductionsForEvent_(invSheet, pfoLot);
+  reversePcoDeductionsForPfo_(coSheet, pfoLot);
+  foSheet.deleteRow(rowIdx);
+
+  return { deleted: pfoLot };
+}
+
 function handleSaveConfig_(cfg) {
   if (!cfg) return {};
   const clean = {
+    woPrefix: String(cfg.woPrefix || 'PRD26-').trim(),
+    lowStockThreshold: parseNum_(cfg.lowStockThreshold) || 20,
+    pcoAgingDays: parseNum_(cfg.pcoAgingDays) || 14,
     supervisors: Array.isArray(cfg.supervisors) ? cfg.supervisors : DEFAULT_CONFIG.supervisors,
     qcList: Array.isArray(cfg.qcList) ? cfg.qcList : DEFAULT_CONFIG.qcList,
-    lines: Array.isArray(cfg.lines) ? cfg.lines : DEFAULT_CONFIG.lines,
-    powders: Array.isArray(cfg.powders) ? cfg.powders : DEFAULT_CONFIG.powders
+    rawShortcuts: Array.isArray(cfg.rawShortcuts) ? cfg.rawShortcuts : DEFAULT_CONFIG.rawShortcuts,
+    outputSuffixes: Array.isArray(cfg.outputSuffixes) ? cfg.outputSuffixes : DEFAULT_CONFIG.outputSuffixes
   };
   PropertiesService.getScriptProperties().setProperty('BUBBLE_CONFIG', JSON.stringify(clean));
   return clean;
 }
 
-/* ==================== INVENTORY & PCO DEDUCTION ==================== */
+/* ==================== STOCK DEDUCTION & REVERSAL ENGINE ==================== */
+
+function applyFlushOutDeductions_(invSheet, coSheet, lotsUsed, dateObj, pfoLot) {
+  const pcoLeftNotes = [];
+  const pcoDrawnNotes = [];
+
+  lotsUsed.forEach(item => {
+    const qty = parseNum_(item.qty);
+    if (qty <= 0) return;
+
+    if (item.type === 'PCO') {
+      const updated = deductPcoLot_(coSheet, item.lotNo, qty, pfoLot);
+      pcoLeftNotes.push('Left in ' + item.lotNo + ': ' + updated.newLeft + ' bag');
+      pcoDrawnNotes.push(qty + ' bags drawn from ' + item.lotNo);
+    } else {
+      deductRawLot_(invSheet, item.lotNo, item.dateArrived, qty, dateObj, pfoLot);
+    }
+  });
+
+  return { pcoLeftNotes, pcoDrawnNotes };
+}
 
 function deductRawLot_(invSheet, lotNo, dateArrived, qty, dateUsedObj, usedFor) {
-  const blocks = parseInventoryBlocks_(invSheet);
-  // Match by exact Lot No + Date Arrived (handles same lot number arriving on different dates!)
+  const blocks = parseInventoryBlocks_(invSheet, {});
   let target = blocks.find(b => b.lotNo === lotNo && b.dateArrived === dateArrived && b.balance > 0);
   if (!target) {
     target = blocks.find(b => b.lotNo === lotNo && b.balance > 0);
@@ -459,7 +754,6 @@ function deductRawLot_(invSheet, lotNo, dateArrived, qty, dateUsedObj, usedFor) 
   const insertAfter = target.lastRow;
   const sheetLastRow = invSheet.getLastRow();
 
-  // If another lot block exists below this block, insert a row so we don't overwrite it
   if (insertAfter < sheetLastRow) {
     invSheet.insertRowAfter(insertAfter);
   }
@@ -469,6 +763,34 @@ function deductRawLot_(invSheet, lotNo, dateArrived, qty, dateUsedObj, usedFor) 
   invSheet.getRange(newRow, 7).setFormula('=G' + insertAfter + '-F' + newRow);
   invSheet.getRange(newRow, 8).setValue(dateUsedObj).setNumberFormat('dd-MMM-yyyy');
   invSheet.getRange(newRow, 9).setValue(usedFor);
+}
+
+function reverseRawDeductionsForEvent_(invSheet, eventLotId) {
+  const targetId = String(eventLotId || '').trim().toUpperCase();
+  if (!targetId) return;
+
+  const lastRow = invSheet.getLastRow();
+  if (lastRow < 2) return;
+
+  const colI = invSheet.getRange(1, 9, lastRow, 1).getValues();
+  for (let i = colI.length - 1; i >= 1; i--) {
+    const val = String(colI[i][0] || '').trim().toUpperCase();
+    if (val === targetId) {
+      const r = i + 1;
+      const hasNextRow = r < invSheet.getLastRow();
+      let nextIsDeduction = false;
+      if (hasNextRow) {
+        const nextRowVals = invSheet.getRange(r + 1, 1, 1, 9).getValues()[0];
+        if ((nextRowVals[0] === '' || nextRowVals[0] === null) && (nextRowVals[5] !== '' && nextRowVals[5] !== null)) {
+          nextIsDeduction = true;
+        }
+      }
+      invSheet.deleteRow(r);
+      if (nextIsDeduction) {
+        invSheet.getRange(r, 7).setFormula('=G' + (r - 1) + '-F' + r);
+      }
+    }
+  }
 }
 
 function deductPcoLot_(coSheet, pcoLot, qty, pfoLot) {
@@ -489,20 +811,71 @@ function deductPcoLot_(coSheet, pcoLot, qty, pfoLot) {
       coSheet.getRange(r, 18).setValue(newLeft);
       coSheet.getRange(r, 19).setValue(newRem);
 
-      // Remove yellow highlight ONLY when Qty left reaches 0; keep yellow if > 0
       const rowRange = coSheet.getRange(r, 1, 1, 19);
-      if (newLeft <= 0) {
-        rowRange.setBackground(null);
-      } else {
-        rowRange.setBackground(YELLOW_BG);
-      }
+      rowRange.setBackground(newLeft > 0 ? YELLOW_BG : null);
       return { row: r, newLeft: newLeft };
     }
   }
   throw new Error('PCO lot not found in ' + SHEET_CO + ': ' + pcoLot);
 }
 
+function reversePcoDeductionsForPfo_(coSheet, pfoLot) {
+  const target = String(pfoLot || '').trim().toUpperCase();
+  if (!target) return;
+
+  const lastRow = coSheet.getLastRow();
+  if (lastRow < 5) return;
+
+  const values = coSheet.getRange(5, 1, lastRow - 4, 19).getValues();
+  const rx = new RegExp('(\\d+(?:\\.\\d+)?)\\s*bags?\\s*used\\s*for\\s*' + escapeRegex_(target), 'ig');
+
+  for (let i = 0; i < values.length; i++) {
+    const r = i + 5;
+    const rem = String(values[i][18] || '');
+    if (rem.toUpperCase().indexOf(target) === -1) continue;
+
+    let restoredQty = 0;
+    let match;
+    while ((match = rx.exec(rem)) !== null) {
+      restoredQty += parseFloat(match[1]) || 0;
+    }
+
+    if (restoredQty > 0) {
+      const qtyProd = parseNum_(values[i][12]);
+      const curLeft = parseNum_(values[i][17]);
+      const newLeft = Math.min(qtyProd, curLeft + restoredQty);
+
+      const cleanedRem = rem
+        .split('|')
+        .map(s => s.trim())
+        .filter(s => s && s.toUpperCase().indexOf(target) === -1)
+        .join(' | ');
+
+      coSheet.getRange(r, 18).setValue(newLeft);
+      coSheet.getRange(r, 19).setValue(cleanedRem);
+      coSheet.getRange(r, 1, 1, 19).setBackground(newLeft > 0 ? YELLOW_BG : null);
+    }
+  }
+}
+
 /* ==================== HELPERS ==================== */
+
+function findRowByLot_(sheet, lotCol, lotNo, hintRow) {
+  const target = String(lotNo || '').trim().toUpperCase();
+  const lastRow = sheet.getLastRow();
+  if (hintRow && hintRow >= 5 && hintRow <= lastRow) {
+    const v = String(sheet.getRange(hintRow, lotCol).getValue() || '').trim().toUpperCase();
+    if (v === target) return hintRow;
+  }
+  if (lastRow < 5) return 0;
+  const colVals = sheet.getRange(5, lotCol, lastRow - 4, 1).getValues();
+  for (let i = colVals.length - 1; i >= 0; i--) {
+    if (String(colVals[i][0] || '').trim().toUpperCase() === target) {
+      return i + 5;
+    }
+  }
+  return 0;
+}
 
 function findLastNonEmptyRow_(sheet, checkCols) {
   const maxR = sheet.getLastRow();
@@ -522,6 +895,16 @@ function formatLotsDisplay_(lots) {
     const q = parseNum_(l.qty);
     return l.lotNo + ' - ' + q + (q === 1 ? ' Bag' : ' Bags');
   }).join('\n');
+}
+
+function cleanBaseRemark_(rem) {
+  return String(rem || '').split('|')[0].trim() || 'MICRO TEST';
+}
+
+function normalizeLine_(v) {
+  const s = String(v || '').trim().toUpperCase();
+  if (s === '2' || s === '2.0' || s === 'L2' || s === 'LINE 2') return 'Line 2';
+  return 'Line 1';
 }
 
 function locVal_(v) {
@@ -553,4 +936,21 @@ function formatDateDMY_(val) {
     return d + '.' + m + '.' + y;
   }
   return String(val).trim();
+}
+
+function formatDateISO_(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    const d = ('0' + val.getDate()).slice(-2);
+    const m = ('0' + (val.getMonth() + 1)).slice(-2);
+    return val.getFullYear() + '-' + m + '-' + d;
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (m) return m[3] + '-' + m[2] + '-' + m[1];
+  return '';
+}
+
+function escapeRegex_(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
