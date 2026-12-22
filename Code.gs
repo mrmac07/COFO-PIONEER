@@ -1,5 +1,5 @@
 /**
- * Pioneer Change Over, Flush Out & Powder Inventory 2026 (v3)
+ * Pioneer Change Over, Flush Out & Powder Inventory 2026 (v4)
  * Google Apps Script Backend API — Multi-User + LockService + Edit/Delete Reversal + Obsolete Lots
  */
 
@@ -640,8 +640,7 @@ function handleAddFlushOut_(body) {
   const lotDisplay = formatLotsDisplay_(lotsUsed);
   const targetRow = Math.max(5, findLastNonEmptyRow_(foSheet, 16) + 1);
 
-  let baseRemark = cleanBaseRemark_(body.remarks || 'MICRO TEST');
-  if (applied.pcoLeftNotes.length) baseRemark = baseRemark + ' | ' + applied.pcoLeftNotes.join(', ');
+  const baseRemark = String(body.remarks || '').trim() || 'MICRO TEST';
   const extraRemark = applied.pcoDrawnNotes.join(' | ');
 
   const rowValues = [
@@ -678,7 +677,7 @@ function handleEditFlushOut_(body) {
   const dateObj = parseISODate_(body.date);
 
   let lotDisplay = String(oldRow[5] || '').trim();
-  let baseRemark = cleanBaseRemark_(body.remarks || 'MICRO TEST');
+  const baseRemark = String(body.remarks || '').trim() || 'MICRO TEST';
   let extraRemark = String(oldRow[18] || '').trim();
 
   if (body.lotsUsed && body.lotsUsed.length > 0) {
@@ -687,7 +686,6 @@ function handleEditFlushOut_(body) {
 
     const applied = applyFlushOutDeductions_(invSheet, coSheet, body.lotsUsed, dateObj, newPfoLot);
     lotDisplay = formatLotsDisplay_(body.lotsUsed);
-    if (applied.pcoLeftNotes.length) baseRemark = baseRemark + ' | ' + applied.pcoLeftNotes.join(', ');
     extraRemark = applied.pcoDrawnNotes.join(' | ');
   }
 
